@@ -16,9 +16,13 @@
 
 ## Tasks
 ### Code
-- [ ] **Q-learning claim.** `defense_agent.py` says it uses Part 4 Q-learning, but no Q-learning code exists. Either port
-      `QLearningAgent` from `prior_parts/part4_bayes_rl_minimax/mdp_rl.py` (train a small Q-table offline as a fallback
-      evasion policy when minimax finds no move) **or** remove the claim from the docstring, README and report. Do not leave it as is.
+- [x] **Q-learning claim (done Nov 27, branch `feat/jorge-part4-qlearning`).** The Part 4 `QLearningAgent` is ported into
+      `defense_agent.py` and trained offline (fixed seed, ~0.6 s) on the campus grid to dodge a chasing blocker.
+      DefenseAgent uses it as a **fallback when minimax finds no non-losing move**. Held-out check
+      (`python -m swarm.agents.defense_agent`, 500 new episodes): Q-learning reaches the goal **396/500, caught 12**,
+      vs greedy-to-goal 307/500, caught 192. **Honest note for the report:** in the 4 scenarios minimax always found a
+      safe move (14 evasions, all minimax), so the Q-learning fallback never fired there. Present it as a tested backup
+      policy, not as something that drives the headline numbers.
 - [ ] **Threshold sensitivity.** Run the rain scenario with τ = 0.5, 0.6, 0.7 and add a small table to the report. It turns
       "τ = 0.60 is justified" into evidence.
 

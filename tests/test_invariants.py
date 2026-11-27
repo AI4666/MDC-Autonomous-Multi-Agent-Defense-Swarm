@@ -82,3 +82,33 @@ def test_part4_risk_and_defense_agents():
     ev = def_agent.step({"robot_id": "AMR-01", "robot_pos": (7, 8), "goal_pos": (10, 8), "adv_pos": (8, 8)})
     assert ev["evasion_move"] != (8, 8)
     assert ev["replan_required"] is True
+
+
+def _campus_grid():
+    import csv
+    with open("data/campus_map_medium.csv", encoding="utf-8") as f:
+        return [[int(x) for x in row] for row in csv.reader(f) if row]
+
+
+def test_q_learning_evasion_beats_greedy_baseline_on_held_out_episodes():
+    """Part 4 Q-learning really runs in the swarm: on unseen episodes it is caught far less than a greedy robot."""
+    from swarm.agents.defense_agent import evaluate_evasion, greedy_to_goal_policy
+
+    grid = _campus_grid()
+    agent = DefenseAgent(Blackboard(log_path=TEST_LOG))
+    q = evaluate_evasion(lambda p, g, a: agent.q_learning_move(p, g, a, grid), grid, episodes=200)
+    base = evaluate_evasion(greedy_to_goal_policy(grid), grid, episodes=200)
+    assert q["caught"] < base["caught"]
+    assert q["reached_goal"] >= base["reached_goal"]
+
+
+def test_defense_falls_back_to_q_learning_when_minimax_has_no_safe_move(monkeypatch):
+    """If every minimax line ends with the robot caught, the DefenseAgent uses the Q-learning policy instead."""
+    grid = _campus_grid()
+    agent = DefenseAgent(Blackboard(log_path=TEST_LOG))
+    monkeypatch.setattr(agent, "minimax_evade_move",
+                        lambda *a, **k: ((3, 3), {"nodes": 1, "cutoffs": 0, "best_value": -100.0}))
+    out = agent.step({"robot_id": "AMR-01", "robot_pos": (3, 3), "goal_pos": (3, 7), "adv_pos": (3, 4), "grid": grid})
+    assert out["policy"] == "q_learning"
+    move = out["evasion_move"]
+    assert move != (3, 4) and abs(move[0] - 3) + abs(move[1] - 3) <= 1 and grid[move[0]][move[1]] == 0
