@@ -344,13 +344,13 @@ class SwarmSimulator:
                         start_phase(rid)
                         continue
                     if s["phase"] == "pickup" and pos == tuple(job["src_coord"]) and t >= job["release_t"]:
-                        perception_agent.step({"robot_id": rid, "cell": pos, "stimulus": "package"})
+                        perception_agent.step({"robot_id": rid, "cell": pos, "stimulus": "package", "register_obstacle": False})
                         s["phase"] = "deliver"
                         bb.robots[rid]["status"] = "TO_DROPOFF"
                         start_phase(rid)
                         continue
                     if s["phase"] == "deliver" and pos == tuple(job["dst_coord"]):
-                        perception_agent.step({"robot_id": rid, "cell": pos, "stimulus": "door"})
+                        perception_agent.step({"robot_id": rid, "cell": pos, "stimulus": "door", "register_obstacle": False})
                         delivered_at[job["id"]] = t
                         on_time = t <= job["due_t"]
                         bb.post_message(
@@ -579,6 +579,9 @@ class SwarmSimulator:
             "restricted_zone_entries": restricted_entries,
             "kill_switch_steps": kill_ticks,
             "moves_while_killed": moves_while_killed,
+            "perception_reads": sum(1 for m in bb.messages if m["event_type"] == "PERCEPTION_REPORT"),
+            "perception_misreads": sum(1 for m in bb.messages
+                                       if m["event_type"] == "PERCEPTION_REPORT" and m["payload"].get("misread")),
             "human_escalations": sum(1 for h in bb.human_approval_queue if "reason" in h),
             "unassigned_jobs": len(unassigned),
             "sim_steps": t,

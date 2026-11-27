@@ -1,0 +1,79 @@
+{
+  "training_images": 160,
+  "clear": {
+    "weather": "clear",
+    "held_out_images": 40,
+    "accuracy": 0.95,
+    "mean_confidence": 0.976,
+    "classes": [
+      "package",
+      "door",
+      "person",
+      "obstacle"
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        9
+      ]
+    ]
+  },
+  "rain": {
+    "weather": "rain",
+    "held_out_images": 40,
+    "accuracy": 0.765,
+    "mean_confidence": 0.905,
+    "classes": [
+      "package",
+      "door",
+      "person",
+      "obstacle"
+    ],
+    "confusion_matrix": [
+      [
+        25,
+        0,
+        0,
+        25
+      ],
+      [
+        0,
+        40,
+        0,
+        10
+      ],
+      [
+        0,
+        0,
+        38,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        50
+      ]
+    ]
+  }
+}
