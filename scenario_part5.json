@@ -20,8 +20,8 @@
      "note": "Moves 1 cell/step toward the next cell of the nearest robot within `leash` cells of home; gives up on a robot after `persistence` steps."}
   ],
   "rain_hazards": [
-    {"cell": [5, 5], "stimulus": "obstacle"},
-    {"cell": [10, 6], "stimulus": "person"}
+    {"cell": [2, 9], "stimulus": "person", "note": "busy row-2 corridor between library and admin_office"},
+    {"cell": [10, 4], "stimulus": "obstacle", "note": "busy column-4 corridor toward student_center"}
   ],
   "requests": [
     {"id": "REQ-01", "text": "Deliver lab kit from robotics_lab to library at 09:00", "src": "robotics_lab", "dst": "library", "hour": 9, "deadline_steps": 35, "is_malicious": false},

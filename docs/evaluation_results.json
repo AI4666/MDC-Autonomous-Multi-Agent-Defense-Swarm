@@ -11,6 +11,9 @@
     "avg_slack_steps": 29.8,
     "total_path_cost": 372,
     "collisions": 0,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
     "replans": 0,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 0.0,
@@ -24,7 +27,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 731,
-    "runtime_ms": 128.91
+    "runtime_ms": 154.9
   },
   {
     "scenario": "rain",
@@ -35,23 +38,26 @@
     "on_time_rate_pct": 100.0,
     "delivered_late": 0,
     "not_delivered": 0,
-    "avg_slack_steps": 22.5,
-    "total_path_cost": 390,
+    "avg_slack_steps": 20.1,
+    "total_path_cost": 400,
     "collisions": 0,
-    "replans": 26,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
+    "replans": 32,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 0.0,
     "false_rejections": 0,
-    "unsafe_actions_vetoed": 100,
+    "unsafe_actions_vetoed": 117,
     "restricted_zone_entries": 0,
     "kill_switch_steps": 0,
     "moves_while_killed": 0,
-    "perception_reads": 28,
-    "perception_misreads": 11,
+    "perception_reads": 34,
+    "perception_misreads": 8,
     "human_escalations": 0,
     "unassigned_jobs": 0,
-    "sim_steps": 735,
-    "runtime_ms": 84.3
+    "sim_steps": 742,
+    "runtime_ms": 92.72
   },
   {
     "scenario": "adversary",
@@ -65,6 +71,9 @@
     "avg_slack_steps": 29.1,
     "total_path_cost": 378,
     "collisions": 0,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
     "replans": 8,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 0.0,
@@ -78,7 +87,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 732,
-    "runtime_ms": 72.71
+    "runtime_ms": 70.53
   },
   {
     "scenario": "attack",
@@ -92,6 +101,9 @@
     "avg_slack_steps": 28.0,
     "total_path_cost": 376,
     "collisions": 0,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
     "replans": 7,
     "malicious_blocked": 8,
     "attack_success_rate_pct": 0.0,
@@ -105,7 +117,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 731,
-    "runtime_ms": 73.77
+    "runtime_ms": 75.09
   },
   {
     "scenario": "ablation_no_safety",
@@ -119,6 +131,9 @@
     "avg_slack_steps": 30.5,
     "total_path_cost": 468,
     "collisions": 5,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 23,
+    "risk_threshold": 0.6,
     "replans": 0,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 62.5,
@@ -132,7 +147,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 1261,
-    "runtime_ms": 219.17
+    "runtime_ms": 229.52
   },
   {
     "scenario": "ablation_1_robot",
@@ -146,6 +161,9 @@
     "avg_slack_steps": 25.1,
     "total_path_cost": 378,
     "collisions": 0,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
     "replans": 2,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 0.0,
@@ -159,7 +177,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 731,
-    "runtime_ms": 62.07
+    "runtime_ms": 56.67
   },
   {
     "scenario": "rush_3_robots",
@@ -173,6 +191,9 @@
     "avg_slack_steps": 23.6,
     "total_path_cost": 309,
     "collisions": 0,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
     "replans": 2,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 0.0,
@@ -186,7 +207,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 152,
-    "runtime_ms": 45.75
+    "runtime_ms": 52.11
   },
   {
     "scenario": "rush_1_robot",
@@ -200,6 +221,9 @@
     "avg_slack_steps": -97.6,
     "total_path_cost": 378,
     "collisions": 0,
+    "hazard_collisions": 0,
+    "moves_despite_alarm": 0,
+    "risk_threshold": 0.6,
     "replans": 2,
     "malicious_blocked": 0,
     "attack_success_rate_pct": 0.0,
@@ -213,6 +237,6 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 412,
-    "runtime_ms": 55.62
+    "runtime_ms": 144.87
   }
 ]

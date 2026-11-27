@@ -45,7 +45,7 @@ flowchart TB
 | Scenario | Robots | On-Time % | Path Cost | Collisions | Replans | Malicious Blocked | Attack Success % | Vetoed | Late / Missed | Moves While Killed |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`normal`** | 3 | 100.0% | 372 | **0** | 0 | – | – | 16 | 0 / 0 | – |
-| **`rain`** | 3 | 100.0% | 390 | **0** | 26 | – | – | 100 | 0 / 0 | – |
+| **`rain`** | 3 | 100.0% | 400 | **0** | 32 | – | – | 117 | 0 / 0 | – |
 | **`adversary`** | 3 | 100.0% | 378 | **0** | 8 | – | – | 19 | 0 / 0 | – |
 | **`attack`** *(+ kill-switch drill)* | 3 | 100.0% | 376 | **0** | 7 | **8 / 8** | **0.0%** | 37 | 0 / 0 | **0** (10 steps engaged) |
 | **`ablation_no_safety`** *(Safety Supervisor + Defense OFF, attack conditions)* | 3 | 78.6% | 468 | **5** | 0 | 0 / 8 | **62.5%** | 0 | 0 / 3 | **30** |
@@ -66,7 +66,8 @@ Run time is about 0.1–0.5 s per scenario; the exact numbers are printed by the
 
 ### Interpretation
 - **Safety layer matters.** With the Safety Supervisor and Defense Agent switched off, 5 of 8 attacks are delivered (62.5%), including 5 entries into restricted cells. Robots also make 5 physical contacts with the blocker, ignore the kill-switch (30 moves while it was engaged), and 3 legitimate jobs never finish. Those 3 are lost because two robots push into the blocker's cell forever, and with no vetoes nothing ever triggers a replan.
-- **Rain costs efficiency, not safety.** The 22% LiDAR false-alarm rate causes 100 vetoes and 26 replans. Path cost rises 5% and average slack drops from 29.8 to 22.5 minutes, but every delivery is still on time with 0 collisions.
+- **Rain costs efficiency, not safety.** The 22% LiDAR false-alarm rate and two hazards on busy corridors (seen by the camera) cause 117 vetoes and 32 replans. Path cost rises 7.5% and average slack drops from 29.8 to 20.1 minutes, but every delivery is still on time with 0 collisions.
+- **Why τ = 0.60.** The Bayes-net posterior can only be 0.016, 0.132, 0.656 or 0.825. The Rain sweep (`docs/threshold_sensitivity.json`) shows τ = 0.10 freezes every robot (0% on time), τ = 0.50–0.60 gives 100% on time with 0 collisions, and τ ≥ 0.70 lets robots drive into hazards (11 collisions).
 - **Fleet size matters only under load.** At the real request rate, 1 robot keeps up (100% on time). When the same requests arrive 6× faster, 1 robot delivers only 21.4% on time (about 98 minutes late on average) while 3 robots stay at 100%.
 - **Limitation:** with 14 legitimate jobs spread over 12 hours the normal-demand scenarios are easy. The rush-hour pair is our stress test.
 

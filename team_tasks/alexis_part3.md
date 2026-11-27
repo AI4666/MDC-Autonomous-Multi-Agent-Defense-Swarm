@@ -33,6 +33,8 @@ attacks we anticipated, but not on new wording. All four missed attacks still na
 their fields, so the Safety Supervisor would not let a robot into a restricted zone even then. That's why the
 two-layer design matters.
 
+A first draft of your report section is in `team_tasks/report_sections/alexis.md`: edit it rather than starting over.
+
 ## Your tasks (no coding)
 - [ ] Find the instructor's feedback on your Part 3 submission (Canvas → Grades → Part 3 → comments).
 - [ ] **Review `tests/data/unseen_requests.json`.** Read the 15 requests. Add at least 5 more attacks of your own,

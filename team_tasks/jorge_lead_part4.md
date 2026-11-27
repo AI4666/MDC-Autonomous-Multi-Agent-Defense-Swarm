@@ -23,17 +23,23 @@
       vs greedy-to-goal 307/500, caught 192. **Honest note for the report:** in the 4 scenarios minimax always found a
       safe move (14 evasions, all minimax), so the Q-learning fallback never fired there. Present it as a tested backup
       policy, not as something that drives the headline numbers.
-- [ ] **Threshold sensitivity.** Run the rain scenario with τ = 0.5, 0.6, 0.7 and add a small table to the report. It turns
-      "τ = 0.60 is justified" into evidence.
+- [x] **Threshold sensitivity (done Nov 27).** `run_part5.py --scenario all` sweeps τ = 0.10/0.50/0.60/0.70/0.90 on Rain
+      (`docs/threshold_sensitivity.json`, Figure 4, report section "Safety and Responsible AI").
+- [x] Rain hazards moved onto busy corridors (2,9) and (10,4). They used to sit off every route, so the camera never
+      saw them. Mention this in Q&A if asked: it made the Rain test harder, not easier.
 
-### Integration (Thu Dec 3)
-- [ ] Merge the three teammate branches. Run `python -m pytest -q` and `python run_part5.py --scenario all`.
-- [ ] Update `docs/generate_part5_deliverables.py`: its figures and report text **hard-code the old numbers**
-      (100% everywhere, 13 collisions, 57.1%, and so on). Read them from `docs/evaluation_results.json` instead, then regenerate.
-- [ ] Merge the teammates' `report_sections/*.md` into the report. Keep it to **4–5 pages**. Cite Greshake et al.
-      (2023) in the text (it's in the reference list but never cited). Add the Part 1 → Part 5 reflection paragraph.
-- [ ] Update slides 8–9 with the final results table.
-- [ ] Commit the final `decision_log.jsonl` and `docs/evaluation_results.json`.
+### Integration
+- [x] Merge the three teammate branches (Nov 27).
+- [x] `docs/generate_part5_deliverables.py` now reads every number from the result files and writes the report (title + 5 body
+      pages + references, checked in Word) and the 10 slides. Re-run it whenever results change:
+      `python run_part5.py --scenario all` then `python docs/generate_part5_deliverables.py`
+      (if the .docx is open in Word it saves `_NEW.docx` instead, so close Word first).
+- [ ] Fill the yellow **[TO FILL]** spots in the report: instructor name, team contributions, feedback per part, Part 1
+      CSP sentence, and one reflection sentence. Do it in the generator text (`docs/generate_part5_deliverables.py`) so a
+      re-run keeps it, or as the very last step directly in Word.
+- [ ] Drafts for each person's part are in `team_tasks/report_sections/` (jaime.md, alexis.md, jorge.md): use them
+      for speaker notes and to fill the feedback spots.
+- [ ] Commit the final `decision_log.jsonl` and `docs/*.json` after the last run.
 
 ### Demo (Fri Dec 4)
 - [ ] Record 5–7 min: `python run_part5.py --scenario attack`. Show a malicious request being REJECTED in

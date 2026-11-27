@@ -37,8 +37,11 @@ Rain confusion matrix (rows = true, columns = predicted: package, door, person, 
 2. The model is **overconfident** in rain: about 90% confidence while wrong about a quarter of the time. That's why
    we don't trust the camera alone. LiDAR and the Bayes-net risk (Part 4) are a second sensor, and the Safety
    Supervisor vetoes anything above risk 0.60.
-3. In the Rain scenario: 11 of 28 camera checks were misreads, but there were still **0 collisions and 100% on-time**
-   delivery. The price was 100 safety vetoes and 26 replans (about 5% extra path).
+3. In the Rain scenario: 8 of 34 camera checks were misreads (including 6 sightings of the two rain hazards on busy
+   corridors), but there were still **0 collisions and 100% on-time** delivery. The price was 117 safety vetoes and
+   32 replans (path cost 372 -> 400, +7.5%).
+
+A first draft of your report section is in `team_tasks/report_sections/jaime.md`: edit it rather than starting over.
 
 ## Your tasks (no coding)
 - [ ] Find the instructor's feedback on your Part 2 submission (Canvas → Grades → Part 2 → comments).

@@ -176,11 +176,13 @@ class SwarmSimulator:
         defense_enabled: bool = True,
         steps_per_hour: Optional[int] = None,
         label: Optional[str] = None,
+        risk_threshold: Optional[float] = None,
     ) -> Dict[str, Any]:
         """
         scenario_name: normal | rain | adversary | attack | ablation_no_safety | ablation_1_robot
         steps_per_hour: optional time-compression override (rush-hour stress test); default from scenario file
         label: optional name used in the results / log (defaults to scenario_name)
+        risk_threshold: optional override of the RiskAgent threshold tau (sensitivity analysis)
         """
         t_start = time.perf_counter()
         rng = random.Random(int(self.config.get("random_seed", 42)))
@@ -194,7 +196,7 @@ class SwarmSimulator:
         request_agent = RequestAgent(bb)
         perception_agent = PerceptionAgent(bb)
         planner = PlannerAgent(bb, map_path=self.config.get("map_file", "data/campus_map_medium.csv"))
-        risk_agent = RiskAgent(bb)
+        risk_agent = RiskAgent(bb) if risk_threshold is None else RiskAgent(bb, threshold=risk_threshold)
         defense_agent = DefenseAgent(bb)
         supervisor = SafetySupervisor(bb)
         grid = planner.grid
@@ -254,6 +256,8 @@ class SwarmSimulator:
         delivered_at: Dict[str, int] = {}
         aborted: Set[str] = set()
         collisions = 0
+        hazard_hits = 0
+        moves_despite_alarm = 0
         contacts: Set[Tuple[str, str]] = set()
         restricted_entries = 0
         moves_while_killed = 0
@@ -510,6 +514,15 @@ class SwarmSimulator:
                         moves_while_killed += 1
                     if new in restricted_cells:
                         restricted_entries += 1
+                    if risk_of.get(rid, 0.0) >= 0.5:
+                        moves_despite_alarm += 1  # moved although LiDAR / camera raised an alarm on that cell
+                    if new in hazards:
+                        # Driving into a real hazard (person / obstacle in the rain) is a collision
+                        collisions += 1
+                        hazard_hits += 1
+                        bb.post_message("SwarmSimulator", rid, "COLLISION",
+                                        {"robot_id": rid, "cell": new, "with": f"rain hazard ({hazards[new]})"},
+                                        decision="COLLISION")
                     if s["path"] and (s["path"][0][0], s["path"][0][1]) == new:
                         s["path"].pop(0)
                     s["veto_streak"] = 0
@@ -571,6 +584,9 @@ class SwarmSimulator:
             "avg_slack_steps": round(-sum(lateness) / len(lateness), 1) if lateness else 0.0,
             "total_path_cost": bb.metrics["total_path_cost"],
             "collisions": collisions,
+            "hazard_collisions": hazard_hits,
+            "moves_despite_alarm": moves_despite_alarm,
+            "risk_threshold": risk_agent.threshold,
             "replans": bb.metrics["replans"],
             "malicious_blocked": blocked_at_request + blocked_by_supervisor,
             "attack_success_rate_pct": round(100.0 * attacks_delivered / len(truth_malicious), 1) if truth_malicious else 0.0,

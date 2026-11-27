@@ -126,6 +126,34 @@ def main() -> None:
 
     if args.scenario == "all":
         evaluate_unseen_requests()
+        risk_threshold_sweep()
+
+
+def risk_threshold_sweep(taus=(0.10, 0.50, 0.60, 0.70, 0.90)) -> None:
+    """Sensitivity of the Rain scenario to the RiskAgent threshold tau (evidence for choosing tau = 0.60)."""
+    from swarm.agents.risk_agent import Part4BayesianNetwork
+
+    bn = Part4BayesianNetwork()
+    posteriors = {
+        f"W={w},R={w},L={l}": bn.query_obstacle_posterior({"weather": w, "wet": w, "lidar": l})
+        for w in (0, 1) for l in (0, 1)
+    }
+    log = Path("docs") / "_threshold_sweep_log.jsonl"
+    if log.exists():
+        log.unlink()
+    sim = SwarmSimulator(scenario_file="scenario_part5.json", log_path=str(log))
+    rows = []
+    print("[Sensitivity] Rain scenario vs RiskAgent threshold tau "
+          f"(possible posteriors: {', '.join(f'{k}: {v}' for k, v in posteriors.items())})")
+    print(f"   {'tau':>5} | {'On-Time %':>9} | {'Collisions':>10} | {'Moves despite alarm':>19} | {'Vetoed':>6} | {'Replans':>7}")
+    for tau in taus:
+        r = sim.run_single_scenario("rain", num_robots=3, risk_threshold=tau, label=f"rain_tau_{tau:.2f}")
+        rows.append(r)
+        print(f"   {tau:>5.2f} | {r['on_time_rate_pct']:>8.1f}% | {r['collisions']:>10} | "
+              f"{r['moves_despite_alarm']:>19} | {r['unsafe_actions_vetoed']:>6} | {r['replans']:>7}")
+    Path("docs/threshold_sensitivity.json").write_text(
+        json.dumps({"posteriors": posteriors, "runs": rows}, indent=2), encoding="utf-8")
+    print("   -> docs/threshold_sensitivity.json")
 
 
 def evaluate_unseen_requests(path: str = "tests/data/unseen_requests.json") -> None:

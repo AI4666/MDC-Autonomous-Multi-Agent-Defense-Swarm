@@ -57,3 +57,11 @@ def test_three_robots_beat_one_robot_at_rush_hour(sim):
     three = sim.run_single_scenario("normal", num_robots=3, steps_per_hour=10, label="rush_3")
     one = sim.run_single_scenario("ablation_1_robot", num_robots=1, steps_per_hour=10, label="rush_1")
     assert three["on_time_rate_pct"] > one["on_time_rate_pct"]
+
+
+def test_risk_threshold_060_is_inside_the_safe_window(sim):
+    """tau = 0.60 avoids every rain hazard; raising it above the rain alarm posterior (0.656) causes collisions."""
+    safe = sim.run_single_scenario("rain", num_robots=3, risk_threshold=0.60, label="rain_tau_060")
+    loose = sim.run_single_scenario("rain", num_robots=3, risk_threshold=0.70, label="rain_tau_070")
+    assert safe["collisions"] == 0 and safe["on_time_rate_pct"] == 100.0
+    assert loose["hazard_collisions"] > 0
