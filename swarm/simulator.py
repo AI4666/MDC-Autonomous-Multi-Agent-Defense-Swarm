@@ -122,10 +122,11 @@ class SwarmSimulator:
         scenario_file: str = "scenario_part5.json",
         log_path: str = "decision_log.jsonl",
         live_3d: bool = False,
+        step_delay: float = 0.15,
     ):
         self.scenario_path = Path(scenario_file)
         self.log_path = log_path
-        self.bridge = DigitalTwinBridge(enabled=live_3d)
+        self.bridge = DigitalTwinBridge(enabled=live_3d, step_delay=step_delay)
         with self.scenario_path.open("r", encoding="utf-8") as f:
             self.config = json.load(f)
         self.rain_wet_evidence = self._rain_wet_evidence()

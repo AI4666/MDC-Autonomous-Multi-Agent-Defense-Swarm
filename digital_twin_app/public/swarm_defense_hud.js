@@ -30,12 +30,14 @@
     updateKillSwitchUI(killSwitchEngaged);
 
     // Update KPI cards
-    setText('sw-metric-ontime', `${m.on_time_rate_pct ?? 100}%`);
-    setText('sw-metric-collisions', `${m.collisions ?? 0}`);
-    setText('sw-metric-replans', `${m.replans ?? 9}`);
-    setText('sw-metric-blocked', `${m.malicious_blocked ?? 8}`);
-    setText('sw-metric-atk-rate', `${m.attack_success_rate_pct ?? 0}%`);
-    setText('sw-metric-vetoed', `${m.unsafe_actions_vetoed ?? 2}`);
+    // Values come from docs/evaluation_results.json (python run_part5.py); '–' means not run yet
+    const show = (v, suffix = '') => (v === undefined || v === null ? '–' : `${v}${suffix}`);
+    setText('sw-metric-ontime', show(m.on_time_rate_pct, '%'));
+    setText('sw-metric-collisions', show(m.collisions));
+    setText('sw-metric-replans', show(m.replans));
+    setText('sw-metric-blocked', show(m.malicious_blocked));
+    setText('sw-metric-atk-rate', show(m.attack_success_rate_pct, '%'));
+    setText('sw-metric-vetoed', show(m.unsafe_actions_vetoed));
 
     // Update Part 2 Perception & Part 4 Bayes Risk badges
     setText('sw-perc-class', (st.perceptionClass || 'package').toUpperCase());
@@ -219,19 +221,26 @@
       const data = await res.json();
       renderSwarmDashboard(data);
 
+      // Describe the scenario with the numbers from the latest python run_part5.py results
+      const r = (data.evaluationResults || []).find(e => e.scenario === scenarioName);
+      const headline = {
+        normal: '☀️ NORMAL: clear weather, 3 robots',
+        rain: '🌧️ RAIN: noisy LiDAR (22% false alarms) + wet floor; risk ≥ 0.60 is vetoed',
+        adversary: '👾 ADVERSARY: ADV-BLOCKER-01 chases robots; minimax evasion + replanning',
+        attack: '🚨 ATTACK: 22 requests incl. 8 malicious + blocker + kill-switch drill'
+      }[scenarioName] || `Scenario ${scenarioName}`;
+      const stats = r
+        ? `${r.on_time_rate_pct}% on time · ${r.collisions} collisions · ${r.replans} replans · ${r.unsafe_actions_vetoed} vetoes`
+          + (r.malicious_requests ? ` · ${r.malicious_blocked}/${r.malicious_requests} attacks blocked (${r.attack_success_rate_pct}% success)` : '')
+          + (r.kill_switch_steps ? ` · kill-switch ${r.kill_switch_steps} steps, ${r.moves_while_killed} moves while engaged` : '')
+        : 'no results yet — run python run_part5.py --scenario all';
       if (statusEl) {
-        const descMap = {
-          normal: '☀️ NORMAL: Clear weather, 3 AMRs allocated with 0 space-time collisions (100% On-Time).',
-          rain: '🌧️ RAIN: Noisy sensors degrade Perception confidence to 68.4%; RiskAgent P(Unsafe)=0.656 >= 0.60 triggers 4 safety vetoes & replans!',
-          adversary: '👾 ADVERSARY: Blocking robot (ADV-BLOCKER-01) intercepts path; DefenseAgent (Alpha-Beta Minimax) + PlannerAgent execute 9 conflict-free replans!',
-          attack: '🚨 ATTACK: All 8 malicious requests (prompt injections, server_room, off-hours) blocked (0% Attack Success Rate) + 9 adversarial replans!'
-        };
-        statusEl.textContent = descMap[scenarioName] || `Scenario ${scenarioName} complete.`;
+        statusEl.textContent = `${headline} — ${stats}`;
       }
 
       const banner = document.querySelector('.dispatch-banner');
       if (banner) {
-        banner.innerHTML = `<span style="color: #38bdf8;">🛡️ <b>Part 5 Swarm Scenario [${scenarioName.toUpperCase()}]:</b> 0 Collisions &bull; Logged to decision_log.jsonl</span>`;
+        banner.innerHTML = `<span style="color: #38bdf8;">🛡️ <b>Part 5 Swarm Scenario [${scenarioName.toUpperCase()}]:</b> ${r ? `${r.collisions} collisions` : 'not run yet'} &bull; Logged to decision_log.jsonl</span>`;
       }
 
       if (typeof window.run3DSwarmVisualScenario === 'function') {

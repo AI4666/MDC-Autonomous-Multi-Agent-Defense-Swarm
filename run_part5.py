@@ -2,7 +2,8 @@
 One-Command Entrypoint for CAI 4505C Project Part 5: Autonomous Multi-Agent Defense Swarm
 Usage:
     python run_part5.py --scenario all
-    python run_part5.py --scenario attack --live-3d
+    python run_part5.py --scenario attack --live-3d                 (watch it in the 3D twin)
+    python run_part5.py --scenario attack --live-3d --step-delay 0.3 (slower replay)
 Owner: Jorge A. Mendoza (Lead Architect)
 """
 import argparse
@@ -71,6 +72,12 @@ def main() -> None:
         action="store_true",
         help="Stream live swarm telemetry to the digital_twin_app (http://localhost:3000)",
     )
+    parser.add_argument(
+        "--step-delay",
+        type=float,
+        default=0.15,
+        help="With --live-3d: seconds to pause after each step where something moves (default 0.15)",
+    )
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -83,7 +90,10 @@ def main() -> None:
         scenario_file="scenario_part5.json",
         log_path="decision_log.jsonl",
         live_3d=args.live_3d,
+        step_delay=args.step_delay,
     )
+    if args.live_3d:
+        print("[live-3d] Streaming to http://localhost:3000. Open the page to watch AMR-01..03 (blocker = AMR-06).")
 
     results: List[Dict[str, Any]] = []
     if args.scenario in ("all", "ablation"):

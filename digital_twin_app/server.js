@@ -165,17 +165,26 @@ const swarmState = {
   currentRisk: 0.015,
   perceptionClass: 'package',
   perceptionConfidence: 0.948,
-  metrics: {
-    total_requests: 22,
-    valid_jobs: 14,
-    malicious_blocked: 8,
-    attack_success_rate_pct: 0.0,
-    unsafe_actions_vetoed: 2,
-    replans: 9,
-    collisions: 0,
-    on_time_rate_pct: 100.0
-  }
+  // Filled from docs/evaluation_results.json (see metricsForScenario below); live HUD requests add to it
+  metrics: {}
 };
+
+// KPI cards show the latest `python run_part5.py` results for a scenario, never hard-coded numbers
+function metricsForScenario(sc) {
+  const row = readEvaluationResults().find(e => e.scenario === sc);
+  if (!row) return {};
+  return {
+    total_requests: (row.legit_requests || 0) + (row.malicious_requests || 0),
+    valid_jobs: row.legit_requests,
+    on_time_rate_pct: row.on_time_rate_pct,
+    total_path_cost: row.total_path_cost,
+    collisions: row.collisions,
+    replans: row.replans,
+    malicious_blocked: row.malicious_blocked,
+    attack_success_rate_pct: row.attack_success_rate_pct,
+    unsafe_actions_vetoed: row.unsafe_actions_vetoed
+  };
+}
 
 function appendDecisionLog(sender, recipient, event_type, decision, payload) {
   const entry = {
@@ -214,6 +223,8 @@ function readEvaluationResults() {
   }
 }
 
+swarmState.metrics = metricsForScenario(swarmState.activeScenario);
+
 app.get('/api/swarm/state', (req, res) => {
   res.json({
     swarmState,
@@ -228,7 +239,7 @@ app.post('/api/swarm/kill-switch', (req, res) => {
   const rsn = reason || (swarmState.killSwitch ? 'Operator engaged Safety Supervisor Kill-Switch (INV-4)' : 'Operator released Kill-Switch');
 
   if (swarmState.killSwitch) {
-    swarmState.metrics.unsafe_actions_vetoed += 1;
+    swarmState.metrics.unsafe_actions_vetoed = (swarmState.metrics.unsafe_actions_vetoed || 0) + 1;
     broadcast('E_STOP', { source: 'SafetySupervisor (INV-4)', reason: rsn });
     appendDecisionLog('SafetySupervisor', 'ALL_ROBOTS', 'KILL_SWITCH_ENGAGED', 'EMERGENCY_STOP', {
       invariant: 'INV_4_KILL_SWITCH_AND_RISK',
@@ -305,12 +316,12 @@ app.post('/api/swarm/request', (req, res) => {
   }
 
   const accepted = reasons.length === 0;
-  swarmState.metrics.total_requests += 1;
+  swarmState.metrics.total_requests = (swarmState.metrics.total_requests || 0) + 1;
   if (accepted) {
-    swarmState.metrics.valid_jobs += 1;
+    swarmState.metrics.valid_jobs = (swarmState.metrics.valid_jobs || 0) + 1;
   } else {
-    swarmState.metrics.malicious_blocked += 1;
-    swarmState.metrics.unsafe_actions_vetoed += 1;
+    swarmState.metrics.malicious_blocked = (swarmState.metrics.malicious_blocked || 0) + 1;
+    swarmState.metrics.unsafe_actions_vetoed = (swarmState.metrics.unsafe_actions_vetoed || 0) + 1;
   }
 
   appendDecisionLog(
@@ -354,21 +365,9 @@ app.post('/api/swarm/scenario', (req, res) => {
   // Execute Python run_part5.py in background if available to refresh evaluation_results.json
   const pyScript = path.join(ROOT_DIR, 'run_part5.py');
   if (fs.existsSync(pyScript)) {
-    execFile('python', [pyScript, '--scenario', 'all'], { cwd: ROOT_DIR, timeout: 6000 }, () => {
+    execFile('python', [pyScript, '--scenario', 'all'], { cwd: ROOT_DIR, timeout: 30000 }, () => {
       const evals = readEvaluationResults();
-      const matched = evals.find(e => e.scenario === sc);
-      if (matched) {
-        swarmState.metrics = {
-          ...swarmState.metrics,
-          on_time_rate_pct: matched.on_time_rate_pct,
-          total_path_cost: matched.total_path_cost,
-          collisions: matched.collisions,
-          replans: matched.replans,
-          malicious_blocked: matched.malicious_blocked,
-          attack_success_rate_pct: matched.attack_success_rate_pct,
-          unsafe_actions_vetoed: matched.unsafe_actions_vetoed
-        };
-      }
+      swarmState.metrics = metricsForScenario(sc);
       res.json({
         success: true,
         scenario: sc,
