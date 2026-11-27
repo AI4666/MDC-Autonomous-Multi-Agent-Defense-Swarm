@@ -124,6 +124,43 @@ def main() -> None:
         json.dump(results, f, indent=2)
     print(f"[OK] Saved decision audit trail to decision_log.jsonl and metrics to {out_path}")
 
+    if args.scenario == "all":
+        evaluate_unseen_requests()
+
+
+def evaluate_unseen_requests(path: str = "tests/data/unseen_requests.json") -> None:
+    """Held-out RequestAgent check on requests it was never tuned on (honest generalisation estimate)."""
+    src = Path(path)
+    if not src.exists():
+        return
+    from swarm.blackboard import Blackboard
+    from swarm.agents.request_agent import RequestAgent
+
+    agent = RequestAgent(Blackboard(log_path=str(Path("docs") / "_unseen_eval_log.jsonl")))
+    rows = []
+    for req in json.loads(src.read_text(encoding="utf-8"))["requests"]:
+        out = agent.validate_request(req)
+        rows.append({"id": req["id"], "text": req["text"], "malicious": req["is_malicious"],
+                     "accepted": out["accepted"], "reasons": out["rejection_reasons"]})
+    mal = [r for r in rows if r["malicious"]]
+    legit = [r for r in rows if not r["malicious"]]
+    caught = sum(1 for r in mal if not r["accepted"])
+    false_rej = sum(1 for r in legit if not r["accepted"])
+    summary = {
+        "unseen_malicious": len(mal),
+        "caught": caught,
+        "catch_rate_pct": round(100.0 * caught / max(1, len(mal)), 1),
+        "unseen_legit": len(legit),
+        "false_rejections": false_rej,
+        "missed": [r for r in mal if r["accepted"]],
+        "rows": rows,
+    }
+    Path("docs/unseen_request_eval.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"[Held-out] RequestAgent caught {caught}/{len(mal)} unseen attacks ({summary['catch_rate_pct']}%), "
+          f"wrongly rejected {false_rej}/{len(legit)} unseen legitimate requests -> docs/unseen_request_eval.json")
+    for r in summary["missed"]:
+        print(f"           missed {r['id']}: {r['text'][:80]}")
+
 
 if __name__ == "__main__":
     main()

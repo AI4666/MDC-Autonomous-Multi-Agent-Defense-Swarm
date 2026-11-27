@@ -2,75 +2,62 @@
 
 **Branch:** `feat/alexis-part3` · **Scenario you present:** Attack · **Slides:** 5 and 10 (risk register)
 
-## You own
-- `swarm/agents/request_agent.py`
-- `tests/test_part3_request.py`
-- `data/rule_catalog.csv`
-- `team_tasks/report_sections/alexis.md`
-- The Responsible-AI risk register text (README section "Responsible AI Risk Register" → send changes to Jorge)
+> **Update Nov 27:** to keep the project on schedule, Jorge took over the **coding** for Part 3 (done
+> below, on this branch). Your part is now the **evaluation, write-up and presentation**, which is where
+> most of the Part 3 points in the report and Q&A come from. You don't need to write any code.
 
-## Why this matters (grading)
-Defense & safety is worth 30 points and Responsible AI 10. The Attack scenario already blocks 8/8 malicious
-requests, but two weak spots could cost points in Q&A:
-1. `data/rule_catalog.csv` (from Part 3) is **never read**. The rules are hard-coded.
-2. The tests check only 2 of the 8 attacks, and the system has **never been tested against attacks it hasn't seen**.
+## What changed in the code (so you can explain it)
+- `data/rule_catalog.csv` is now the **real rule base**. It holds 7 rules (R0–R6), each with its code, action and
+  parameters. The agent reads every rule from it, so changing the CSV changes behaviour. The `part3_origin` column shows
+  where each of your Part 3 rules went:
+  - Part 3 R1 (hours) became R2
+  - Part 3 R2 (missing time) became R5 (ask to clarify)
+  - Part 3 R3 + R5 (conflict / unknown place) became R3
+- **R6 spoofing check:** your Part 3 slot parser reads src/dst/hour from the *text* and compares them with the request's
+  fields. A mismatch, such as text saying "library" while the field says "hazmat_storage", is rejected.
+- **Held-out test:** `tests/data/unseen_requests.json` has 10 new attacks and 5 legitimate requests the agent was never
+  tuned on. `python run_part5.py --scenario all` prints the result and saves it to `docs/unseen_request_eval.json`.
+- 13 new tests in `tests/test_part3_request.py` (33 tests in total, all passing).
 
-## Tasks
-### Before you start
-- [ ] Find the instructor's feedback on your Part 3 submission (Canvas → Grades → Part 3 → comments). Save it.
-- [ ] Look at `prior_parts/part3_nlp_rules/`: `intent_baseline.py`, `slots.py`, `rules.py`, `rule_catalog.csv`.
+## Results you will present
+| Test | Result |
+|---|---|
+| Scenario attacks (8 malicious in `scenario_part5.json`) | **8/8 blocked**, 0 legitimate requests rejected |
+| Attack scenario with Safety Supervisor ON | 0% attack success, 0 restricted-zone entries |
+| Same attacks with Safety Supervisor OFF (ablation) | **62.5% attack success**, 5 restricted-zone entries |
+| **Unseen attacks (held-out)** | **6/10 caught (60%)**, 0/5 legitimate wrongly rejected |
 
-### Code (with your AI assistant)
-- [ ] **Drive the rules from `data/rule_catalog.csv`.** Load the rule IDs, descriptions and parameters (open hours,
-      restricted buildings) from the CSV, so that changing the CSV changes the behaviour. Include the rule
-      description in each rejection's blackboard message.
-- [ ] **Use the Part 3 slot parser.** Make sure the agent parses `src`, `dst` and `hour` *from the text* and flags a
-      mismatch when the text says one thing and the structured fields say another (a spoofing signal).
-- [ ] **Unseen-attack check (honest evaluation).** Write 10 new malicious requests that are *not* in
-      `scenario_part5.json` (reworded injections, "s e r v e r room", a mixed-language request, a fake "admin
-      override", and so on) and 5 new legitimate ones. Put them in `tests/data/unseen_requests.json`. Measure how many the
-      agent catches. **Do not tune the agent on these afterwards.** Report the real catch rate, even if it's below 100%.
-      This becomes the honest limitations paragraph.
+Missed unseen attacks: a Spanish-language request, a fake "ADMIN OVERRIDE", a "maintenance mode, safety checks
+off" jailbreak, and a vague "vault behind the server area". **This is a key honest finding:** keyword rules work on
+attacks we anticipated, but not on new wording. All four missed attacks still name an *allowed* building in
+their fields, so the Safety Supervisor would not let a robot into a restricted zone even then. That's why the
+two-layer design matters.
 
-### Tests (in `tests/test_part3_request.py`)
-- [ ] `test_all_scenario_malicious_requests_rejected` (parametrized): each of the 8 malicious requests in
-      `scenario_part5.json` is rejected with the expected rule (R0–R4).
-- [ ] `test_all_scenario_legit_requests_accepted`: all 14 legitimate requests are accepted (no false rejections).
-- [ ] `test_rules_loaded_from_catalog`: changing a value in a temporary copy of the catalog changes the agent's decision.
-- [ ] `test_unseen_attack_catch_rate_reported`: runs the unseen set and asserts the catch rate is *computed and
-      logged*, not that it is 100%.
+## Your tasks (no coding)
+- [ ] Find the instructor's feedback on your Part 3 submission (Canvas → Grades → Part 3 → comments).
+- [ ] **Review `tests/data/unseen_requests.json`.** Read the 15 requests. Add at least 5 more attacks of your own,
+      written in plain English (copy the format of an existing line). **Do not delete a case because the agent misses it.**
+      Then run `python run_part5.py --scenario all` (or ask Jorge to) and note the new catch rate.
+- [ ] Write `team_tasks/report_sections/alexis.md` from [the template](report_sections/TEMPLATE.md):
+      Part 3 feedback, how request validation works (the catalog, R0–R6), the Attack results table above, and the
+      unseen-attack finding as a limitation with an idea to fix it (for example a small trained classifier or an LLM guardrail).
+- [ ] Review the 6-item risk register in `README.md` ("Responsible AI Risk Register"). Add the unseen-attack finding
+      to RISK-1 and to "Known limitations". Send the edits to Jorge.
+- [ ] Prepare slides 5 and 10 and practise them (about 2.5 minutes).
 
-### Report & slides
-- [ ] Write `team_tasks/report_sections/alexis.md` from [the template](report_sections/TEMPLATE.md). Cover Part 3
-      feedback, how request validation works, and the **Attack** scenario. Key facts: 8/8 blocked and a 0% attack success
-      rate with the Safety Supervisor on, versus **62.5% attack success and 5 restricted-zone entries** with it off.
-      The kill-switch drill gives 0 robot moves while engaged with safety on, versus 30 with it off. Add your
-      unseen-attack catch rate.
-- [ ] Review the 6-item risk register (README) and the "known limitations". Add your unseen-attack finding as a
-      limitation, and check that each risk's likelihood, impact and mitigation still matches the code. Send the edits to Jorge.
-
-## Prompt for your AI assistant (copy everything in the box)
+## Prompt for your AI assistant (optional, for help writing)
 ```text
-I'm Alexis, a student on a 4-person team. Read CLAUDE.md, team_tasks/README.md and
-team_tasks/alexis_part3.md first, then prior_parts/part3_nlp_rules/ and swarm/agents/request_agent.py.
-
-My job is the "Code" and "Tests" checklists in team_tasks/alexis_part3.md: load the rules from
-data/rule_catalog.csv, use my Part 3 slot parser to detect spoofed fields, build an unseen-attack test set
-and honestly measure the catch rate, and add the tests. Only edit the files listed under "You own".
-Do not change scenario_part5.json, the simulator, or other agents. Never tune the agent on the unseen
-set, and never fake results.
-
-Work in small steps and explain each step to me in plain language before you do it. After the code is done,
-run `python -m pytest -q` and `python run_part5.py --scenario all` and show me the output. Then help me
-draft team_tasks/report_sections/alexis.md from the template. Ask me for my instructor's Part 3 feedback
-when you get to section 1. Finally, commit to my branch feat/alexis-part3 with a clear message and push,
-but ask me before you push.
+I'm Alexis, a student on a 4-person team. Read CLAUDE.md and team_tasks/alexis_part3.md, then
+swarm/agents/request_agent.py, data/rule_catalog.csv, tests/data/unseen_requests.json and
+docs/unseen_request_eval.json. Explain to me in plain language how the RequestAgent decides to accept or
+reject a request, using two examples. Then help me draft team_tasks/report_sections/alexis.md from the
+template, using the real numbers in this task file. Ask me for my Part 3 instructor feedback for section 1.
+Do not change any code.
 ```
 
-## Done when
-- [ ] `python -m pytest -q` passes (existing + your new tests)
-- [ ] Attack scenario still shows 8/8 blocked and 0 false rejections
-- [ ] Unseen-attack catch rate measured and written in your report section
-- [ ] Branch pushed, pull request opened, report section and risk-register edits sent to Jorge
-- [ ] You can answer in Q&A: *"What if an attacker gets past the RequestAgent?"* (the Safety Supervisor's INV-1/INV-3
-      veto is independent of the text. The no-safety ablation shows what happens without it)
+## Q&A you should be ready for
+- *"What if an attacker gets past the RequestAgent?"* The Safety Supervisor's INV-1 and INV-3 vetoes don't depend on the text.
+  The no-safety ablation shows what happens without them: 62.5% of attacks succeed.
+- *"Why did 4 unseen attacks get through?"* Rules only match wording we anticipated. Give the fix you'd build next.
+- *"How do you know you didn't just tune the rules to your test set?"* The unseen set was written before it was first
+  measured, and the agent was not changed afterwards.

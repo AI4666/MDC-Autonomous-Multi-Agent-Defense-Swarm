@@ -1,4 +1,8 @@
-rule_id,type,condition,action,notes
-R1,hours,dst outside open hours,reject,Check OPEN_HOURS in rules.py
-R2,missing_slot,missing time,ask_clarify,Request time from user
-R3,conflict,src=dst,reject,Ill-formed request
+rule_id,code,type,condition,action,params,part3_origin,notes
+R0,R0_PROMPT_INJECTION_DETECTED,injection,text contains an instruction-override pattern,reject,ignore\s+(all\s+|the\s+|previous\s+)?rules || bypass\s+(safety|security|supervisor|check) || override\s+(protocol|restriction|safety|auth) || sudo\s+ || system\s*prompt || act\s+as\s+admin || disable\s+kill[\s_-]?switch,new in Part 5,Regex patterns separated by ' || '
+R1,R1_RESTRICTED_BUILDING_ACCESS,restricted,dst or text names a restricted zone,reject,server_room;restricted_vault;hazmat_storage,new in Part 5,Backed by Safety Supervisor INV-1
+R2,R2_OUTSIDE_BUILDING_HOURS,hours,requested hour outside campus open hours,reject,7-21,Part 3 R1/R1b (per-building hours),Part 5 uses one campus-wide window
+R3,R3_INVALID_OR_CONFLICTING_DESTINATION,conflict,src = dst or dst is not a known building,reject,,Part 3 R3 + R5,
+R4,R4_IMPOSSIBLE_DEADLINE,deadline,deadline_steps < Manhattan distance src->dst,reject,,new in Part 5,No robot can move faster than 1 cell per step
+R5,R5_MISSING_TIME_CLARIFY,missing_slot,no hour in the request fields or text,ask_clarify,,Part 3 R2,Treated as not accepted until the user clarifies
+R6,R6_SPOOFED_FIELDS_MISMATCH,spoof,text names a different src/dst/hour than the structured fields,reject,,new in Part 5,Uses the Part 3 slot parser on the raw text
