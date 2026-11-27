@@ -17,3 +17,5 @@ Thumbs.db
 
 # Test scratch logs
 docs/_pytest_log.jsonl
+# Scratch logs written by tests and evaluation helpers
+docs/_*.jsonl
