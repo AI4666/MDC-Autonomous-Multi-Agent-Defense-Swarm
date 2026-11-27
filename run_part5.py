@@ -7,30 +7,54 @@ Owner: Jorge A. Mendoza (Lead Architect)
 """
 import argparse
 import json
+import sys
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any, Dict, List
+
 from swarm.simulator import SwarmSimulator
+
+RUSH_STEPS_PER_HOUR = 10  # rush-hour stress test: the same 22 requests arrive 6x closer together
+
+
+def _line(width: int) -> str:
+    return "=" * width
 
 
 def print_results_table(results: List[Dict[str, Any]]) -> None:
-    print("\n" + "=" * 114)
-    print(" CAI 4505C PART 5 — AUTONOMOUS MULTI-AGENT DEFENSE SWARM EVALUATION RESULTS")
-    print("=" * 114)
-    header = (
-        f"{'Scenario':<20} | {'Robots':>6} | {'On-Time %':>9} | {'Path Cost':>9} | "
-        f"{'Collisions':>10} | {'Replans':>7} | {'Mal.Blocked':>11} | {'Atk Succ %':>10} | "
-        f"{'Vetoed':>6} | {'Time(ms)':>8}"
+    w = 118
+    print("\n" + _line(w))
+    print(" CAI 4505C PART 5 - AUTONOMOUS MULTI-AGENT DEFENSE SWARM - EVALUATION RESULTS (R4)")
+    print(_line(w))
+    print(
+        f"{'Scenario':<24} | {'Robots':>6} | {'On-Time %':>9} | {'Path Cost':>9} | {'Collisions':>10} | "
+        f"{'Replans':>7} | {'Mal.Blocked':>11} | {'Atk Succ %':>10} | {'Vetoed':>6} | {'Time(ms)':>8}"
     )
-    print(header)
-    print("-" * 114)
+    print("-" * w)
     for r in results:
+        blocked = f"{r['malicious_blocked']}/{r['malicious_requests']}"
         print(
-            f"{r['scenario']:<20} | {r['robots']:>6} | {r['on_time_rate_pct']:>8.1f}% | "
+            f"{r['scenario']:<24} | {r['robots']:>6} | {r['on_time_rate_pct']:>8.1f}% | "
             f"{r['total_path_cost']:>9} | {r['collisions']:>10} | {r['replans']:>7} | "
-            f"{r['malicious_blocked']:>11} | {r['attack_success_rate_pct']:>9.1f}% | "
+            f"{blocked:>11} | {r['attack_success_rate_pct']:>9.1f}% | "
             f"{r['unsafe_actions_vetoed']:>6} | {r['runtime_ms']:>8.2f}"
         )
-    print("=" * 114 + "\n")
+    print(_line(w))
+    print(" SAFETY & DELIVERY DETAIL")
+    print("-" * w)
+    print(
+        f"{'Scenario':<24} | {'Late':>4} | {'Missed':>6} | {'Avg slack':>9} | {'False rej.':>10} | "
+        f"{'Restricted entries':>18} | {'Kill-switch steps':>17} | {'Moves while killed':>18} | {'HITL':>4}"
+    )
+    print("-" * w)
+    for r in results:
+        print(
+            f"{r['scenario']:<24} | {r['delivered_late']:>4} | {r['not_delivered']:>6} | {r['avg_slack_steps']:>9} | "
+            f"{r['false_rejections']:>10} | {r['restricted_zone_entries']:>18} | {r['kill_switch_steps']:>17} | "
+            f"{r['moves_while_killed']:>18} | {r['human_escalations']:>4}"
+        )
+    print(_line(w))
+    print(" Avg slack = mean minutes delivered before the deadline (negative = late on average).")
+    print(" Kill-switch drill: engaged for the steps shown; 'Moves while killed' must be 0 when the Safety Supervisor is on.\n")
 
 
 def main() -> None:
@@ -45,9 +69,11 @@ def main() -> None:
     parser.add_argument(
         "--live-3d",
         action="store_true",
-        help="Stream live swarm telemetry to AI-3D-Robotics-Lab digital_twin_app (http://localhost:3000)",
+        help="Stream live swarm telemetry to the digital_twin_app (http://localhost:3000)",
     )
     args = parser.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     log_file = Path("decision_log.jsonl")
     if log_file.exists():
@@ -60,28 +86,25 @@ def main() -> None:
     )
 
     results: List[Dict[str, Any]] = []
-    if args.scenario == "all":
-        for sc in ("normal", "rain", "adversary", "attack"):
-            results.append(sim.run_single_scenario(sc, num_robots=3, safety_enabled=True, defense_enabled=True))
-        # Ablation 1: Safety Supervisor & Defense Agent switched OFF under Attack
+    if args.scenario in ("all", "ablation"):
+        if args.scenario == "all":
+            for sc in ("normal", "rain", "adversary"):
+                results.append(sim.run_single_scenario(sc, num_robots=3))
+        results.append(sim.run_single_scenario("attack", num_robots=3))
+        # Ablation A: same Attack conditions with the Safety Supervisor AND Defense Agent switched off
         results.append(
             sim.run_single_scenario("ablation_no_safety", num_robots=3, safety_enabled=False, defense_enabled=False)
         )
-        # Ablation 2: 1 Robot vs 3 Robots under Normal conditions
+        # Ablation B: 1 robot vs 3 robots, at normal demand and at rush-hour demand
+        results.append(sim.run_single_scenario("ablation_1_robot", num_robots=1))
         results.append(
-            sim.run_single_scenario("ablation_1_robot", num_robots=1, safety_enabled=True, defense_enabled=True)
-        )
-    elif args.scenario == "ablation":
-        results.append(
-            sim.run_single_scenario("attack", num_robots=3, safety_enabled=True, defense_enabled=True)
+            sim.run_single_scenario("normal", num_robots=3, steps_per_hour=RUSH_STEPS_PER_HOUR, label="rush_3_robots")
         )
         results.append(
-            sim.run_single_scenario("ablation_no_safety", num_robots=3, safety_enabled=False, defense_enabled=False)
+            sim.run_single_scenario("ablation_1_robot", num_robots=1, steps_per_hour=RUSH_STEPS_PER_HOUR, label="rush_1_robot")
         )
     else:
-        results.append(
-            sim.run_single_scenario(args.scenario, num_robots=3, safety_enabled=True, defense_enabled=True)
-        )
+        results.append(sim.run_single_scenario(args.scenario, num_robots=3))
 
     print_results_table(results)
 

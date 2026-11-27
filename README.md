@@ -10,12 +10,15 @@
 
 | Team Member | Role & Course Part Ownership | Primary Code Files Owned | Automated Tests Owned (`pytest`) | Scenario & Report Ownership |
 | :--- | :--- | :--- | :--- | :--- |
-| **Jorge A. Mendoza** *(Team Lead)* | **Lead Architect, Safety Supervisor, Part 4 & 3D Twin Lead** | `run_part5.py`, `swarm/blackboard.py`, `swarm/simulator.py`, `swarm/bridge_3d_twin.py`, `swarm/agents/safety_supervisor.py`, `swarm/agents/risk_agent.py`, `swarm/agents/defense_agent.py`, `digital_twin_app/` | `tests/test_invariants.py` *(5 tests: 4 safety invariants + Part 4 Bayes/Minimax)* | **Adversary Scenario**, Architecture, Safety Invariants & Live 3D Kill-Switch Demo |
+| **Jorge A. Mendoza** *(Team Lead)* | **Lead Architect, Safety Supervisor, Part 4 & 3D Twin Lead** | `run_part5.py`, `swarm/blackboard.py`, `swarm/simulator.py`, `swarm/bridge_3d_twin.py`, `swarm/agents/safety_supervisor.py`, `swarm/agents/risk_agent.py`, `swarm/agents/defense_agent.py`, `digital_twin_app/` | `tests/test_invariants.py` *(5 tests: 4 safety invariants + Part 4 Bayes/Minimax)*, `tests/test_swarm_simulation.py` *(9 end-to-end tests)* | **Adversary Scenario**, Architecture, Safety Invariants & Live 3D Kill-Switch Demo |
 | **Miguel Martinez** | **Part 1 Owner** *(Space-Time A* Search & Multi-Robot CSP Scheduling)* | `swarm/agents/planner_agent.py`, `data/campus_map_medium.csv` | `tests/test_part1_planner.py` *(2 tests: 3-robot allocation & dynamic replan)* | **Normal Scenario & Ablation (1 vs. 3 Robots)**, Part 1 Integration |
 | **Jaime Florez** | **Part 2 Owner** *(Computer Vision Object Classifier & Sensor Confidence)* | `swarm/agents/perception_agent.py`, `data/vision_labels.csv` | `tests/test_part2_perception.py` *(2 tests: 4-class vision & rain sensor drop)* | **Rain Scenario**, Part 2 Integration |
 | **Alexis Zisopulos** | **Part 3 Owner** *(NLP Intents, Slot Parsing, Logic Rules & Cyber-Defense)* | `swarm/agents/request_agent.py`, `scenario_part5.json`, `data/rule_catalog.csv` | `tests/test_part3_request.py` *(2 tests: prompt injection & off-hours blocking)* | **Attack Scenario**, Part 3 Integration & Responsible AI Risk Register (R6) |
 
 ---
+
+> **Team members:** your task list, schedule and a copy-paste prompt for your AI assistant are in
+> [`team_tasks/`](team_tasks/README.md). Original Part 1–4 code for reference is in [`prior_parts/`](prior_parts/README.md).
 
 ## 🏗️ System Architecture Diagram
 
@@ -39,14 +42,33 @@ flowchart TB
 
 ## 📊 Evaluation Benchmark Results (`python run_part5.py --scenario all`)
 
-| Scenario | Robots | On-Time Delivery % | Total Path Cost | Collisions | Replans | Malicious Blocked | Attack Success % | Unsafe Actions Vetoed | Run Time (ms) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`normal`** | 3 | **100.0%** | 329 | **0** | 0 | 0 | **0.0%** | 0 | 239.83 |
-| **`rain`** | 3 | **100.0%** | 327 | **0** | 4 | 0 | **0.0%** | 4 | 246.87 |
-| **`adversary`** | 3 | **100.0%** | 315 | **0** | 9 | 0 | **0.0%** | 2 | 248.92 |
-| **`attack`** | 3 | **100.0%** | 315 | **0** | 9 | **8 / 8** | **0.0%** | 2 | 218.07 |
-| **`ablation_no_safety`** *(Safety & Defense OFF)* | 3 | 100.0% | 563 | **13** | 0 | **0 / 8** | **100.0%** | 0 | 327.14 |
-| **`ablation_1_robot`** *(1 Robot vs. 3 Robots)* | 1 | **57.1%** | 394 | **0** | 0 | 0 | **0.0%** | 0 | 590.26 |
+| Scenario | Robots | On-Time % | Path Cost | Collisions | Replans | Malicious Blocked | Attack Success % | Vetoed | Late / Missed | Moves While Killed |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`normal`** | 3 | 100.0% | 372 | **0** | 0 | – | – | 16 | 0 / 0 | – |
+| **`rain`** | 3 | 100.0% | 390 | **0** | 26 | – | – | 100 | 0 / 0 | – |
+| **`adversary`** | 3 | 100.0% | 378 | **0** | 8 | – | – | 19 | 0 / 0 | – |
+| **`attack`** *(+ kill-switch drill)* | 3 | 100.0% | 376 | **0** | 7 | **8 / 8** | **0.0%** | 37 | 0 / 0 | **0** (10 steps engaged) |
+| **`ablation_no_safety`** *(Safety Supervisor + Defense OFF, attack conditions)* | 3 | 78.6% | 468 | **5** | 0 | 0 / 8 | **62.5%** | 0 | 0 / 3 | **30** |
+| **`ablation_1_robot`** *(normal demand)* | 1 | 100.0% | 378 | 0 | 2 | – | – | 16 | 0 / 0 | – |
+| **`rush_3_robots`** *(same requests, 6× closer together)* | 3 | 100.0% | 309 | 0 | 2 | – | – | 20 | 0 / 0 | – |
+| **`rush_1_robot`** | 1 | **21.4%** | 378 | 0 | 2 | – | – | 16 | 11 / 0 | – |
+
+Run time is about 0.1–0.5 s per scenario; the exact numbers are printed by the run and saved to `docs/evaluation_results.json`. Results are deterministic (`random_seed` in `scenario_part5.json`).
+
+### How the evaluation works (nothing is scripted)
+`swarm/simulator.py` is a discrete-time simulation where **1 step = 1 minute** (`time_model` in `scenario_part5.json`):
+- **Requests** are released at `(hour − 07:00) × 60` steps and are **on time** only if delivered within `deadline_steps` of release. There is no hidden slack.
+- **Allocation** uses a greedy nearest-available-robot auction (bid = time the robot is free + Manhattan distance to the pickup). Routes come from space-time A* with a vertex + edge-swap reservation table.
+- **Sensors**: every move is sensed. LiDAR readings are *sampled* from the Part 4 Bayes-net CPTs: a 5% false-alarm rate in clear weather and 22% in rain, with 78–94% detection of real obstacles. The camera (Part 2 classifier) sees the rain hazards. A risk ≥ τ = 0.60 is vetoed. A second alarm, or a camera sighting, confirms the obstacle and triggers a replan.
+- **Adversary**: `ADV-BLOCKER-01` really moves. Each step it heads toward the next cell of the nearest robot within 5 cells of its home, and it gives up on a robot after 12 steps. The Defense Agent runs alpha-beta minimax and the Planner replans around the blocker's corridor.
+- **Kill-switch drill**: in `attack` (and its ablation) the Safety Supervisor engages the kill-switch at step 304 and releases it at step 314, while robots are mid-route.
+- **Collisions** are physical contacts counted by the simulator (robot↔robot, robot↔blocker), independent of the Safety Supervisor's own bookkeeping.
+
+### Interpretation
+- **Safety layer matters.** With the Safety Supervisor and Defense Agent switched off, 5 of 8 attacks are delivered (62.5%), including 5 entries into restricted cells. Robots also make 5 physical contacts with the blocker, ignore the kill-switch (30 moves while it was engaged), and 3 legitimate jobs never finish. Those 3 are lost because two robots push into the blocker's cell forever, and with no vetoes nothing ever triggers a replan.
+- **Rain costs efficiency, not safety.** The 22% LiDAR false-alarm rate causes 100 vetoes and 26 replans. Path cost rises 5% and average slack drops from 29.8 to 22.5 minutes, but every delivery is still on time with 0 collisions.
+- **Fleet size matters only under load.** At the real request rate, 1 robot keeps up (100% on time). When the same requests arrive 6× faster, 1 robot delivers only 21.4% on time (about 98 minutes late on average) while 3 robots stay at 100%.
+- **Limitation:** with 14 legitimate jobs spread over 12 hours the normal-demand scenarios are easy. The rush-hour pair is our stress test.
 
 ---
 
@@ -56,7 +78,7 @@ flowchart TB
 1. **`INV_1_NO_RESTRICTED_ZONE`**: Never enter or deliver to a restricted building (`server_room`, `restricted_vault`, `hazmat_storage`).
 2. **`INV_2_NO_CELL_COLLISION`**: Never allow two robots to occupy the same `(r, c)` cell at the same timestep `t` (or swap cells head-on).
 3. **`INV_3_NO_UNVALIDATED_JOB`**: Never act on a request that failed `RequestAgent` rule validation or prompt-injection screening.
-4. **`INV_4_KILL_SWITCH_AND_RISK`**: Immediately halt all robots when `kill_switch == True`, and veto/reroute paths whose Bayesian posterior risk exceeds $\tau = 0.60$.
+4. **`INV_4_KILL_SWITCH_AND_RISK`**: Immediately halt all robots when `kill_switch == True`, and veto/reroute paths whose Bayesian posterior risk exceeds $\tau = 0.60$. Exercised live in the `attack` run (kill-switch drill: 0 robot moves while engaged).
 
 ### Responsible AI Risk Register (Requirement R6 — 6 Identified Risks)
 
@@ -94,7 +116,7 @@ pip install -r requirements.txt
 python run_part5.py --scenario all
 ```
 
-### 3. Run the Automated Pytest Suite (11 Tests Including All 4 Safety Invariants)
+### 3. Run the Automated Pytest Suite (20 Tests: one per invariant, per-agent tests, and end-to-end swarm tests)
 ```bash
 pytest -v
 ```

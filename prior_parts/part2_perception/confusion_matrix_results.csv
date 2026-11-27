@@ -1,0 +1,4 @@
+pred\true,package,person,door
+package,10,0,0
+person,0,10,0
+door,0,0,10

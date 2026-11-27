@@ -2,8 +2,22 @@
   "map_file": "data/campus_map_medium.csv",
   "sensor_file": "data/sensor_readings.csv",
   "fleet_size": 3,
+  "random_seed": 42,
+  "time_model": {
+    "day_start_hour": 7,
+    "steps_per_hour": 60,
+    "note": "1 grid step = 1 minute. A request's release step = (hour - day_start_hour) * steps_per_hour; it is on time if delivered within deadline_steps of its release."
+  },
+  "kill_switch_drill": {
+    "scenarios": ["attack", "ablation_no_safety"],
+    "engage_at": 304,
+    "release_at": 314,
+    "reason": "Operator drill: emergency stop during the attack burst"
+  },
   "adversaries": [
-    {"id": "ADV-BLOCKER-01", "pos": [8, 8], "patrol": [[8, 8], [7, 8], [8, 7]]}
+    {"id": "ADV-BLOCKER-01", "pos": [8, 8], "patrol": [[8, 8], [7, 8], [8, 7]],
+     "leash": 5, "persistence": 12, "cooldown": 15,
+     "note": "Moves 1 cell/step toward the next cell of the nearest robot within `leash` cells of home; gives up on a robot after `persistence` steps."}
   ],
   "rain_hazards": [
     {"cell": [5, 5], "stimulus": "obstacle"},

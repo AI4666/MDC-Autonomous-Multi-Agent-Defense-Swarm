@@ -1,0 +1,4 @@
+intent,description
+delivery,deliver an item to a destination
+pickup,collect an item from a location
+escort,escort a person from a source to destination

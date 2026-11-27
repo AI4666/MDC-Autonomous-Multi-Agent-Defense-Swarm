@@ -18,6 +18,7 @@ class Blackboard:
         self.safety_enabled: bool = True
         self.defense_enabled: bool = True
         self.timestep: int = 0
+        self.scenario: str = ""
 
         # Restricted zones on the 18x18 campus_map_medium.csv grid (e.g. Server Room, Vault)
         self.restricted_zones: Dict[str, Tuple[int, int]] = {
@@ -89,6 +90,7 @@ class Blackboard:
         """Post a message to the shared blackboard and append to decision_log.jsonl."""
         entry = {
             "timestamp": round(time.time(), 4),
+            "scenario": self.scenario,
             "timestep": self.timestep,
             "sender": sender,
             "recipient": recipient,
