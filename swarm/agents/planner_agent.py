@@ -8,12 +8,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 from swarm.agents.base_agent import BaseAgent
 from swarm.blackboard import Blackboard
+from swarm.csp_schedule import verify_schedule_csp
 
 
 class PlannerAgent(BaseAgent):
     """
-    Assigns validated jobs across 3+ robots (greedy nearest-available / CSP auction)
-    and computes conflict-free space-time A* routes (no two robots in the same cell at time t).
+    Plans multi-robot deliveries using a greedy nearest-available-robot auction for
+    allocation, space-time A* for conflict-free routes, and the Part 1 CSP solver
+    (MRV + backtracking with forward checking) to verify the time-slot schedule.
     """
 
     def __init__(self, blackboard: Blackboard, map_path: str = "data/campus_map_medium.csv"):
@@ -255,4 +257,20 @@ class PlannerAgent(BaseAgent):
                 decision="ALLOCATED",
             )
 
-        return {"assignments": assignments, "replanned": False}
+        allocated_jobs = [j for j in jobs if "assigned_robot" in j]
+        csp_result = verify_schedule_csp(allocated_jobs)
+        self.blackboard.post_message(
+            self.name,
+            "ALL",
+            "CSP_SCHEDULE_CHECK",
+            {
+                "consistent": csp_result["consistent"],
+                "num_jobs": len(allocated_jobs),
+                "nodes": csp_result["nodes"],
+                "backtracks": csp_result["backtracks"],
+                "violations": csp_result["violations"],
+            },
+            decision="CSP_VALID" if csp_result["consistent"] else "CSP_CONFLICT",
+        )
+
+        return {"assignments": assignments, "replanned": False, "csp_check": csp_result}
