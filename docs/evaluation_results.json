@@ -27,7 +27,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 731,
-    "runtime_ms": 154.9
+    "runtime_ms": 177.19
   },
   {
     "scenario": "rain",
@@ -57,7 +57,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 742,
-    "runtime_ms": 92.72
+    "runtime_ms": 153.3
   },
   {
     "scenario": "adversary",
@@ -87,7 +87,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 732,
-    "runtime_ms": 70.53
+    "runtime_ms": 78.53
   },
   {
     "scenario": "attack",
@@ -117,7 +117,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 731,
-    "runtime_ms": 75.09
+    "runtime_ms": 77.46
   },
   {
     "scenario": "ablation_no_safety",
@@ -147,7 +147,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 1261,
-    "runtime_ms": 229.52
+    "runtime_ms": 246.22
   },
   {
     "scenario": "ablation_1_robot",
@@ -177,7 +177,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 731,
-    "runtime_ms": 56.67
+    "runtime_ms": 54.22
   },
   {
     "scenario": "rush_3_robots",
@@ -207,7 +207,7 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 152,
-    "runtime_ms": 52.11
+    "runtime_ms": 43.92
   },
   {
     "scenario": "rush_1_robot",
@@ -237,6 +237,6 @@
     "human_escalations": 0,
     "unassigned_jobs": 0,
     "sim_steps": 412,
-    "runtime_ms": 144.87
+    "runtime_ms": 50.89
   }
 ]

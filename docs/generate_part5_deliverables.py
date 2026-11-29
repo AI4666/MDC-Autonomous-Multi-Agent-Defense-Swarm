@@ -93,8 +93,16 @@ def load_results() -> dict:
     evasions = [e for e in log if e["event_type"] == "ADVERSARY_EVASION" and e["scenario"] in ("adversary", "attack")]
     qlearn["scenario_evasions"] = len(evasions)
     qlearn["scenario_q_fallbacks"] = sum(1 for e in evasions if e["payload"].get("policy") == "q_learning")
+    csp_msgs = [e for e in log if e["event_type"] == "CSP_SCHEDULE_CHECK"]
+    csp = {
+        "runs": len(csp_msgs),
+        "valid": sum(1 for e in csp_msgs if e["decision"] == "CSP_VALID"),
+        "backtracks": sum(e["payload"]["backtracks"] for e in csp_msgs),
+        "jobs_normal": next((e["payload"]["num_jobs"] for e in csp_msgs if e["scenario"] == "normal"), 0),
+        "jobs_ablation": next((e["payload"]["num_jobs"] for e in csp_msgs if e["scenario"] == "ablation_no_safety"), 0),
+    }
     scenario = json.loads((ROOT / "scenario_part5.json").read_text(encoding="utf-8"))
-    return {"e": evals, "sweep": sweep, "unseen": unseen, "perception": perception, "q": qlearn,
+    return {"e": evals, "csp": csp, "sweep": sweep, "unseen": unseen, "perception": perception, "q": qlearn,
             "n_requests": len(scenario["requests"]),
             "n_malicious": sum(1 for r in scenario["requests"] if r.get("is_malicious"))}
 
@@ -310,7 +318,7 @@ TODO_RE = re.compile(r"(\[TO FILL[^\]]*\])")
 
 
 def build_apa7_report(R: dict) -> None:
-    e, sw, un, pe, q = R["e"], R["sweep"], R["unseen"], R["perception"], R["q"]
+    e, sw, un, pe, q, csp = R["e"], R["sweep"], R["unseen"], R["perception"], R["q"], R["csp"]
     nrm, rain, adv, atk, off = e["normal"], e["rain"], e["adversary"], e["attack"], e["ablation_no_safety"]
     r3, r1 = e["rush_3_robots"], e["rush_1_robot"]
     post = sw["posteriors"]
@@ -358,9 +366,11 @@ def build_apa7_report(R: dict) -> None:
             return
         p = doc.add_paragraph()
         p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.keep_with_next = True
         runs(p, f"Figure {number}", bold=True)
         p = doc.add_paragraph()
         p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.keep_with_next = True
         runs(p, caption, italic=True)
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -394,7 +404,7 @@ def build_apa7_report(R: dict) -> None:
     doc.add_paragraph()
     for line in ["Jorge A. Mendoza, Miguel Martinez, Jaime Florez, and Alexis Zisopulos",
                  "School of Engineering and Technology, Miami Dade College",
-                 "CAI 4505C: Artificial Intelligence", "[TO FILL: instructor name]", "December 6, 2026"]:
+                 "CAI 4505C: Artificial Intelligence", "Dr. Martins Idahosa", "December 6, 2026"]:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         runs(p, line)
@@ -424,6 +434,7 @@ def build_apa7_report(R: dict) -> None:
 
     # ---- System design ----
     h1("System Design")
+    figure(FIG_DIR / "figure1_swarm_architecture.png", 3.6, 1, "Six-agent blackboard architecture of the swarm")
     body(
         "Six agents follow the blackboard pattern (Corkill, 1991; Wooldridge, 2009): each is its own module with a "
         "step(input) -> output contract and communicates only through a shared blackboard that logs every message and "
@@ -435,14 +446,16 @@ def build_apa7_report(R: dict) -> None:
         "while the kill-switch is on and veto moves at or above the risk threshold. A vetoed robot waits; a confirmed "
         "hazard or blocked cell triggers a replan."
     )
-    figure(FIG_DIR / "figure1_swarm_architecture.png", 4.4, 1, "Six-agent blackboard architecture of the swarm")
 
     # ---- Integration ----
     h1("Integration of Parts 1-4")
     body(
         "Part 1 search became the PlannerAgent: single-robot A* was extended to space-time A* with wait actions and "
         "a reservation table, because plain A* routes collide once three robots share corridors. "
-        "[TO FILL: Part 1 CSP schedule check, if added by M. Martinez.] Part 2 perception now trains the Part 2 "
+        "After allocation, a CSP over the jobs' (robot, start, end) slots, solved with the Part 1 MRV and "
+        "forward-checking backtracker, verifies that no robot holds overlapping jobs and no pickup precedes its "
+        f"release time; it passed in {csp['valid']} of {csp['runs']} runs with {csp['backtracks']} backtracks "
+        f"({csp['jobs_normal']} jobs per run, {csp['jobs_ablation']} in the no-safety ablation). Part 2 perception now trains the Part 2 "
         f"softmax classifier on the real Part 2 images plus a new obstacle class ({pe['train_images']} training "
         f"images); on held-out images it reaches {pe['clear']['accuracy']:.1%} accuracy in clear weather and "
         f"{pe['rain']['accuracy']:.1%} with simulated rain on the pixels. Part 3 became the RequestAgent: the Part 3 "
@@ -453,8 +466,10 @@ def build_apa7_report(R: dict) -> None:
         f"{q['greedy']['caught']} for a greedy baseline."
     )
     body(
-        "Improvements from earlier feedback: [TO FILL: for each part, quote or paraphrase the instructor's comment on "
-        "Parts 1-4 and name the change made in response.] Integration itself exposed one defect worth reporting: once "
+        "Improvements from earlier feedback: on Part 1 the instructor asked us to document design decisions and tests "
+        "clearly and to check the rubric; the PlannerAgent now states its three methods, logs every allocation and CSP "
+        "check, and has tests for conflict-free routes and for the CSP detecting overlaps. "
+        "[TO FILL: Parts 2-4 instructor comments and the change made for each.] Integration itself exposed one defect worth reporting: once "
         "perception could make mistakes, a misread package at a pickup marked that building as an obstacle and on-time "
         "delivery fell to 64%; verifying an item at the robot's own cell no longer edits the obstacle map."
     )
@@ -498,7 +513,7 @@ def build_apa7_report(R: dict) -> None:
         f"six times faster one robot drops to {pct(r1['on_time_rate_pct'])} while three robots stay at "
         f"{pct(r3['on_time_rate_pct'])}; normal demand is light, so the rush-hour runs are the stress test."
     )
-    figure(FIG_DIR / "figure3_ablation_study_comparison.png", 5.4, 2,
+    figure(FIG_DIR / "figure3_ablation_study_comparison.png", 5.0, 2,
            "Ablation A (safety layer on vs off) and Ablation B (1 vs 3 robots at normal and rush-hour demand)")
 
     # ---- Safety & Responsible AI ----
@@ -535,7 +550,7 @@ def build_apa7_report(R: dict) -> None:
              ["Runaway swarm or unknown failure", "Low", "Critical", "Kill-switch (INV-4); only a human can release it"]]
     table(2, "Risk register", risks, size=8.5)
     body(
-        "Limitations: the grid abstracts real motion; the classifier is overconfident in rain "
+        "Limitations: the grid abstracts motion; the classifier is overconfident in rain "
         f"(mean confidence {pe['rain']['mean_confidence']:.0%} at {pe['rain']['accuracy']:.0%} accuracy); the language "
         "rules miss new wording; the Q-learning fallback never fired in the four scenarios; and the scenarios use one "
         "blocking robot. A human must stay in the loop to approve routes when every path exceeds the risk threshold, to "
@@ -546,10 +561,9 @@ def build_apa7_report(R: dict) -> None:
     h1("Conclusion")
     body(
         "The project grew from one robot that could plan a path in Part 1 to a fleet whose agents check each other. "
-        "The main lesson is that safety came from layers, not from any single model: the evaluation shows the swarm "
-        "works when the deterministic Safety Supervisor backs up the learned and probabilistic components, and fails "
-        "when it is removed. Next we would replace the keyword rules with a small trained request classifier, train "
-        "perception with rain augmentation and calibrate its confidence, and test against several coordinated blockers. "
+        "The main lesson is that safety came from layers: the swarm works when the deterministic Safety Supervisor "
+        "backs up the learned and probabilistic components, and fails when it is removed. Next we would add a trained "
+        "request classifier, rain-augmented and calibrated perception, and tests against several blockers. "
         "[TO FILL: one sentence of team reflection.]"
     )
 
@@ -578,7 +592,7 @@ def build_apa7_report(R: dict) -> None:
 # 3. SLIDES
 # ============================================================================
 def build_presentation_slides(R: dict) -> None:
-    e, sw, un, pe, q = R["e"], R["sweep"], R["unseen"], R["perception"], R["q"]
+    e, sw, un, pe, q, csp = R["e"], R["sweep"], R["unseen"], R["perception"], R["q"], R["csp"]
     atk, off, rain, adv = e["attack"], e["ablation_no_safety"], e["rain"], e["adversary"]
     prs = Presentation()
     prs.slide_width = PptInches(13.333)
@@ -654,7 +668,8 @@ def build_presentation_slides(R: dict) -> None:
         "Routes reserve every (row, column, time) cell and edge swap, so no two robots meet",
         "Blocked or risky cell -> planner replans around it against the other robots' live paths",
         f"Result: 0 collisions in all four scenarios; {adv['replans']} replans around the blocker",
-        "[TO FILL: Part 1 CSP schedule check + instructor feedback addressed]",
+        f"Part 1 CSP (MRV + forward checking) verifies the schedule: valid in {csp['valid']}/{csp['runs']} runs, {csp['backtracks']} backtracks",
+        "Feedback addressed: documented design decisions + tests (conflict-free routes, CSP detects overlaps)",
     ])
 
     s = slide("Part 2 -> PerceptionAgent", "Part 2 softmax classifier, now trained on the real Part 2 images", PRESENTERS["part2"])

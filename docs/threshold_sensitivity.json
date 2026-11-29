@@ -34,7 +34,7 @@
       "human_escalations": 0,
       "unassigned_jobs": 0,
       "sim_steps": 1021,
-      "runtime_ms": 453.62
+      "runtime_ms": 1889.5
     },
     {
       "scenario": "rain_tau_0.50",
@@ -64,7 +64,7 @@
       "human_escalations": 0,
       "unassigned_jobs": 0,
       "sim_steps": 742,
-      "runtime_ms": 88.29
+      "runtime_ms": 497.56
     },
     {
       "scenario": "rain_tau_0.60",
@@ -94,7 +94,7 @@
       "human_escalations": 0,
       "unassigned_jobs": 0,
       "sim_steps": 742,
-      "runtime_ms": 94.95
+      "runtime_ms": 282.75
     },
     {
       "scenario": "rain_tau_0.70",
@@ -124,7 +124,7 @@
       "human_escalations": 0,
       "unassigned_jobs": 0,
       "sim_steps": 730,
-      "runtime_ms": 54.59
+      "runtime_ms": 118.05
     },
     {
       "scenario": "rain_tau_0.90",
@@ -154,7 +154,7 @@
       "human_escalations": 0,
       "unassigned_jobs": 0,
       "sim_steps": 730,
-      "runtime_ms": 54.34
+      "runtime_ms": 190.32
     }
   ]
 }

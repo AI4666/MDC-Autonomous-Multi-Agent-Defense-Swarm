@@ -36,7 +36,8 @@ value is its `(robot, start_t, end_t)` slot. The constraints enforce that no rob
 overlapping time slots and that no pickup occurs before the job's release time. The CSP is solved
 with Part 1's `backtrack_fc` (MRV variable ordering + forward checking). A `CSP_SCHEDULE_CHECK`
 message is posted to the blackboard with `consistent`, `nodes` and `backtracks`. In all scenarios
-the check passed with 14 assignments and 0 backtracks, confirming the greedy auction already
+the check passed with 0 backtracks (14 jobs per run; 22 in the no-safety ablation, where malicious
+requests are not filtered), confirming the greedy auction already
 produces a conflict-free schedule.
 
 Design choice: we use the CSP as a **verifier**, not an allocator, because the greedy auction is
