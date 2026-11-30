@@ -2914,8 +2914,8 @@ function updateYielding(r, delta) {
   r.heldBy = holder.id;
   r.status = `Yielding to ${holder.id}`;
   r.heldTime += delta;
-  // Trigger A* re-routing much faster (0.5s) on campus scans so AMRs detour cleanly instead of pushing
-  const waitLimit = isCampusScan(activeScan) ? Math.min(deadlockWait(me, holder), 0.5) : deadlockWait(me, holder);
+  // Trigger A* / right-hand passing detour quickly (0.35s) on campus scans so AMRs steer around instead of pushing
+  const waitLimit = isCampusScan(activeScan) ? Math.min(deadlockWait(me, holder), 0.35) : deadlockWait(me, holder);
   if (r.heldTime >= waitLimit) {
     r.heldTime = 0; // give the remedy time to work before trying again
     breakDeadlock(r, robotDefs.find(o => o.id === holder.id));
@@ -2959,16 +2959,48 @@ function breakDeadlock(r, other) {
   const startInRobotBox = boxes.some(({ box }) => localAStar.isBlocked(r.position.x, r.position.z, [box]));
   if (!alreadyTriedDetour && !startInRobotBox) {
     const plan = findPathWithStationSnap(r.position, r.target, [...obstacleBoxes, ...boxes.map(b => b.box)], Boolean(r.isCustomMission));
-    if (plan.success) {
-      r.isDetouring = plan.waypoints.length > 2;
-      r.detourWaypoints = r.isDetouring ? plan.waypoints : null;
+    if (plan.success && plan.waypoints.length > 2) {
+      r.isDetouring = true;
+      r.detourWaypoints = plan.waypoints;
       r.detourIdx = 1;
       r.detourSource = 'yield';
       clearDetourRibbon(r.id);
-      if (r.isDetouring) renderDetourRibbon(r);
+      renderDetourRibbon(r);
       r.givingWayTo = otherId;
       r.givingWayTime = SEPARATION.GIVE_WAY_S;
+      r.status = `Rerouting around ${otherId}`;
       robotChat(r, `↪️ Giving way to ${otherId}: taking another route.`);
+      return;
+    }
+  }
+  // 2b. Right-hand passing sidestep detour (like cars passing on a road) when two AMRs meet head-on
+  if (other && other.type === 'amr' && !alreadyTriedDetour) {
+    const dx = other.position.x - r.position.x;
+    const dz = other.position.z - r.position.z;
+    const dLen = Math.hypot(dx, dz) || 1;
+    // Right-hand perpendicular vector relative to direction toward `other`
+    const rx = -dz / dLen;
+    const rz = dx / dLen;
+    const sideOffset = isCampusScan(activeScan) ? 0.36 : 0.70;
+    const fwdOffset = isCampusScan(activeScan) ? 0.30 : 0.60;
+    const p1 = { x: r.position.x + rx * sideOffset, z: r.position.z + rz * sideOffset };
+    const p2 = { x: other.position.x + rx * sideOffset + (dx / dLen) * fwdOffset, z: other.position.z + rz * sideOffset + (dz / dLen) * fwdOffset };
+    if (!isInsideObstacle(p1.x, p1.z)) {
+      r.isDetouring = true;
+      r.detourWaypoints = [
+        { x: r.position.x, y: r.position.y, z: r.position.z },
+        { x: p1.x, y: r.position.y, z: p1.z },
+        { x: p2.x, y: r.position.y, z: p2.z },
+        { x: r.target.x, y: r.position.y, z: r.target.z }
+      ];
+      r.detourIdx = 1;
+      r.detourSource = 'yield';
+      clearDetourRibbon(r.id);
+      renderDetourRibbon(r);
+      r.givingWayTo = otherId;
+      r.givingWayTime = 3.5;
+      r.status = `Rerouting around ${otherId}`;
+      robotChat(r, `↪️ Passing ${otherId} on the right.`);
       return;
     }
   }
