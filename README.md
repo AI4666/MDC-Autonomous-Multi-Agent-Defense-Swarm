@@ -10,10 +10,10 @@
 
 | Team Member | Role & Course Part Ownership | Primary Code Files Owned | Automated Tests Owned (`pytest`) | Scenario & Report Ownership |
 | :--- | :--- | :--- | :--- | :--- |
-| **Jorge A. Mendoza** *(Team Lead)* | **Lead Architect, Safety Supervisor, Part 4 & 3D Twin Lead** | `run_part5.py`, `swarm/blackboard.py`, `swarm/simulator.py`, `swarm/bridge_3d_twin.py`, `swarm/agents/safety_supervisor.py`, `swarm/agents/risk_agent.py`, `swarm/agents/defense_agent.py`, `digital_twin_app/` | `tests/test_invariants.py` *(5 tests: 4 safety invariants + Part 4 Bayes/Minimax)*, `tests/test_swarm_simulation.py` *(9 end-to-end tests)* | **Adversary Scenario**, Architecture, Safety Invariants & Live 3D Kill-Switch Demo |
-| **Miguel Martinez** | **Part 1 Owner** *(Space-Time A* Search & Multi-Robot CSP Scheduling)* | `swarm/agents/planner_agent.py`, `data/campus_map_medium.csv` | `tests/test_part1_planner.py` *(2 tests: 3-robot allocation & dynamic replan)* | **Normal Scenario & Ablation (1 vs. 3 Robots)**, Part 1 Integration |
-| **Jaime Florez** | **Part 2 Owner** *(Computer Vision Object Classifier & Sensor Confidence)* | `swarm/agents/perception_agent.py`, `data/vision_labels.csv` | `tests/test_part2_perception.py` *(2 tests: 4-class vision & rain sensor drop)* | **Rain Scenario**, Part 2 Integration |
-| **Alexis Zisopulos** | **Part 3 Owner** *(NLP Intents, Slot Parsing, Logic Rules & Cyber-Defense)* | `swarm/agents/request_agent.py`, `scenario_part5.json`, `data/rule_catalog.csv` | `tests/test_part3_request.py` *(2 tests: prompt injection & off-hours blocking)* | **Attack Scenario**, Part 3 Integration & Responsible AI Risk Register (R6) |
+| **Jorge A. Mendoza** *(Team Lead)* | **Lead Architect, Safety Supervisor, Part 4 & 3D Twin Lead** | `run_part5.py`, `swarm/blackboard.py`, `swarm/simulator.py`, `swarm/bridge_3d_twin.py`, `swarm/agents/safety_supervisor.py`, `swarm/agents/risk_agent.py`, `swarm/agents/defense_agent.py`, `digital_twin_app/` | `tests/test_invariants.py` *(7 tests: 4 safety invariants + Part 4 Bayes/Minimax/Q-learning)*, `tests/test_swarm_simulation.py` *(10 end-to-end tests)* | **Adversary Scenario**, Architecture, Safety Invariants & Live 3D Kill-Switch Demo |
+| **Miguel Martinez** | **Part 1 Owner** *(Space-Time A* Search & Multi-Robot CSP Scheduling)* | `swarm/agents/planner_agent.py`, `data/campus_map_medium.csv` | `tests/test_part1_planner.py` *(5 tests: 3-robot allocation, conflict-free routes, dynamic replan & CSP schedule checks)* | **Normal Scenario & Ablation (1 vs. 3 Robots)**, Part 1 Integration |
+| **Jaime Florez** | **Part 2 Owner** *(Computer Vision Object Classifier & Sensor Confidence)* | `swarm/agents/perception_agent.py`, `data/vision_labels.csv` | `tests/test_part2_perception.py` *(5 tests: 4-class vision, real Part 2 image training & rain confidence)* | **Rain Scenario**, Part 2 Integration |
+| **Alexis Zisopulos** | **Part 3 Owner** *(NLP Intents, Slot Parsing, Logic Rules & Cyber-Defense)* | `swarm/agents/request_agent.py`, `scenario_part5.json`, `data/rule_catalog.csv` | `tests/test_part3_request.py` *(15 tests: prompt injection, rule catalog, spoof checks, all 8 malicious requests & unseen attacks)* | **Attack Scenario**, Part 3 Integration & Responsible AI Risk Register (R6) |
 
 ---
 
@@ -117,7 +117,7 @@ pip install -r requirements.txt
 python run_part5.py --scenario all
 ```
 
-### 3. Run the Automated Pytest Suite (20 Tests: one per invariant, per-agent tests, and end-to-end swarm tests)
+### 3. Run the Automated Pytest Suite (42 Tests: one per invariant, per-agent tests, and end-to-end swarm tests)
 ```bash
 pytest -v
 ```
