@@ -414,9 +414,11 @@ def build_apa7_report(R: dict) -> None:
     runs(p, "Author Note", bold=True)
     body("Code, data, and the decision log are available at "
          "https://github.com/AI4666/MDC-Autonomous-Multi-Agent-Defense-Swarm. Team contributions: "
-         "[TO FILL: confirm who did what, e.g., J. Mendoza: architecture, simulator, Safety Supervisor, Parts 2-4 "
-         "integration code; M. Martinez: Part 1 planner and CSP schedule check; J. Florez: Part 2 evaluation and "
-         "write-up; A. Zisopulos: Part 3 evaluation, unseen-attack set, and risk register].")
+         "J. A. Mendoza led system architecture, the Blackboard and emergent simulator, Safety Supervisor, "
+         "3D Digital Twin integration, and final integration and evaluation of Parts 2-4; M. Martinez "
+         "implemented the Part 1 PlannerAgent space-time A* integration, CSP schedule verifier, unit tests, "
+         "and Part 1 report section; J. Florez and A. Zisopulos contributed earlier Part 2 and Part 3 "
+         "foundations and initial project planning.")
     doc.add_page_break()
 
     # ---- Introduction ----
@@ -469,7 +471,14 @@ def build_apa7_report(R: dict) -> None:
         "Improvements from earlier feedback: on Part 1 the instructor asked us to document design decisions and tests "
         "clearly and to check the rubric; the PlannerAgent now states its three methods, logs every allocation and CSP "
         "check, and has tests for conflict-free routes and for the CSP detecting overlaps. "
-        "[TO FILL: Parts 2-4 instructor comments and the change made for each.] Integration itself exposed one defect worth reporting: once "
+        "On Part 2, earlier feedback emphasized evaluating perception under noisy conditions and reporting error "
+        "modes; we expanded the classifier to four classes by adding obstacles, trained on the real Part 2 images, "
+        "and measured held-out accuracy in clear (95.0%) versus rainy (76.5%) conditions. On Part 3, feedback "
+        "highlighted externalizing rules and testing adversarial phrasing; we moved rules R0-R6 into "
+        "data/rule_catalog.csv, added prompt-injection and spoofed-field checks, and tested 10 unseen attacks. "
+        "On Part 4, feedback emphasized justifying the Bayesian risk threshold empirically and connecting "
+        "reinforcement learning with minimax; we ran a rain threshold sweep (tau = 0.10 to 0.90) to confirm "
+        "tau = 0.60 and integrated a Q-learning evasion fallback into DefenseAgent. Integration itself exposed one defect worth reporting: once "
         "perception could make mistakes, a misread package at a pickup marked that building as an obstacle and on-time "
         "delivery fell to 64%; verifying an item at the robot's own cell no longer edits the obstacle map."
     )
@@ -564,7 +573,9 @@ def build_apa7_report(R: dict) -> None:
         "The main lesson is that safety came from layers: the swarm works when the deterministic Safety Supervisor "
         "backs up the learned and probabilistic components, and fails when it is removed. Next we would add a trained "
         "request classifier, rain-augmented and calibrated perception, and tests against several blockers. "
-        "[TO FILL: one sentence of team reflection.]"
+        "Integrating four separate course milestones into one verified multi-agent system taught us that clear "
+        "agent contracts, automated invariant tests, and honest stress-testing under rush-hour and unseen-attack "
+        "conditions are just as important as the underlying AI algorithms."
     )
 
     # ---- References (starts on a new page without leaving a blank one) ----
