@@ -7,9 +7,9 @@ import * as THREE from 'three';
 
 // 3 Priority Tiers
 export const SLA_TIERS = {
-  urgent: { label: 'Urgent Exam/Lab', slaSeconds: 65, color: 0xef4444, badge: '#ef4444' },
-  standard: { label: 'Standard Mail', slaSeconds: 120, color: 0x0ea5e9, badge: '#0ea5e9' },
-  routine: { label: 'Routine Supplies', slaSeconds: 180, color: 0x10b981, badge: '#10b981' }
+  urgent: { label: 'Urgent Exam/Lab', slaSeconds: 30, color: 0xef4444, badge: '#ef4444' },
+  standard: { label: 'Standard Mail', slaSeconds: 50, color: 0x0ea5e9, badge: '#0ea5e9' },
+  routine: { label: 'Routine Supplies', slaSeconds: 75, color: 0x10b981, badge: '#10b981' }
 };
 
 // ============================================================================

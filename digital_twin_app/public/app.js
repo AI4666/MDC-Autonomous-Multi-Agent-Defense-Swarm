@@ -2874,7 +2874,7 @@ function updateYielding(r, delta) {
   recordTrail(r);
   const me = separationBody(r);
   const otherBodies = robotDefs.filter(o => {
-    if (o === r) return false;
+    if (o === r || o.enabled === false) return false;
     // Never yield to AMRs that are already parked in their Home Docks (off the active lane)
     if (o.status && o.status.includes('Docked')) return false;
     return true;
@@ -2914,7 +2914,9 @@ function updateYielding(r, delta) {
   r.heldBy = holder.id;
   r.status = `Yielding to ${holder.id}`;
   r.heldTime += delta;
-  if (r.heldTime >= deadlockWait(me, holder)) {
+  // Trigger A* re-routing much faster (0.5s) on campus scans so AMRs detour cleanly instead of pushing
+  const waitLimit = isCampusScan(activeScan) ? Math.min(deadlockWait(me, holder), 0.5) : deadlockWait(me, holder);
+  if (r.heldTime >= waitLimit) {
     r.heldTime = 0; // give the remedy time to work before trying again
     breakDeadlock(r, robotDefs.find(o => o.id === holder.id));
   }
@@ -2927,7 +2929,8 @@ function robotKeepOutBox(r, other) {
   const f = footprint(separationBody(other));
   const reach = f.kind === 'rect' ? Math.hypot(f.halfWidth, f.halfLength) : f.radius;
   const myHalfWidth = amrHalfWidth();
-  const size = reach + Math.max(0, myHalfWidth + SEPARATION.MIN_GAP - localAStar.safetyMargin);
+  const minGapUnits = isCampusScan(activeScan) ? (SEPARATION.MIN_GAP * 0.18) : SEPARATION.MIN_GAP;
+  const size = reach + Math.max(0, myHalfWidth + minGapUnits - localAStar.safetyMargin);
   return { name: `Robot ${other.id}`, minX: other.position.x - size, maxX: other.position.x + size, minZ: other.position.z - size, maxZ: other.position.z + size };
 }
 
@@ -2935,8 +2938,8 @@ function breakDeadlock(r, other) {
   const otherId = (other && other.id) || r.heldBy || 'obstacle';
   const nearbyRadius = isCampusScan(activeScan) ? 0.85 : 2.0;
   // Every active robot near this one is a temporary keep-out box; a drone only when it is low
-  // enough to hit. Ignore AMRs already parked in their Home Docks so they don't wall off adjacent bays.
-  const nearby = robotDefs.filter(o => o !== r && (o.type !== 'drone' || o.position.y < 1.4) &&
+  // enough to hit. Ignore disabled robots and AMRs parked in their Home Docks.
+  const nearby = robotDefs.filter(o => o !== r && o.enabled !== false && (o.type !== 'drone' || o.position.y < 1.4) &&
     !(o.status && o.status.includes('Docked')) &&
     Math.hypot(o.position.x - r.position.x, o.position.z - r.position.z) < nearbyRadius);
   const boxes = nearby.map(o => ({ robot: o, box: robotKeepOutBox(r, o) }));
