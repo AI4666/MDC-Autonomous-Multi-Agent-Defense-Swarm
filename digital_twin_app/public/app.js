@@ -3472,8 +3472,14 @@ function handleServerMessage(msg) {
     updatedList.forEach(up => {
       const r = robotDefs.find(item => item.id === up.id);
       if (r) {
+        r.enabled = true;
         r.position.x = up.x;
         r.position.z = up.z;
+        if (r.mesh) {
+          r.mesh.visible = true;
+          r.mesh.position.x = up.x;
+          r.mesh.position.z = up.z;
+        }
         if (up.heading !== undefined) r.heading = up.heading;
         if (up.status) r.status = up.status;
         if (up.battery !== undefined) r.battery = up.battery;
@@ -10066,6 +10072,17 @@ init();
 // ============================================================================
 window.run3DSwarmVisualScenario = async function (scenarioName, closeModal = false) {
   const sc = String(scenarioName || 'normal').toLowerCase();
+
+  // Always ensure the 3 core swarm AMRs (AMR-01, AMR-02, AMR-03) are enabled and visible in 3D
+  ['AMR-01', 'AMR-02', 'AMR-03'].forEach(id => {
+    const r = robotDefs.find(item => item.id === id);
+    if (r) {
+      r.enabled = true;
+      if (r.mesh) r.mesh.visible = true;
+    }
+  });
+  saveFleetEnabledState();
+  updateFleetManagerUI();
 
   // Ensure simulation is running unless kill-switch is engaged
   if (!simRunning) {
