@@ -276,13 +276,13 @@
     const WALLS = new Set([5, 6, 7, 8, 9, 10, 11, 12].map(r => `${r},9`));
 
     const BUILDINGS = [
-      { name: 'Robotics Lab', r: 1, c: 1, color: '#1d4ed8' },
-      { name: 'Library', r: 2, c: 3, color: '#0369a1' },
-      { name: 'Clinic', r: 8, c: 2, color: '#0f766e' },
-      { name: 'Student Ctr', r: 14, c: 4, color: '#047857' },
-      { name: 'Science Lab', r: 4, c: 14, color: '#4338ca' },
-      { name: 'Eng. Hall', r: 14, c: 14, color: '#6d28d9' },
-      { name: '🔒 Server Rm', r: 16, c: 16, color: '#7f1d1d', restricted: true },
+      { name: 'Bldg 1000 Mail Hub', r: 1, c: 2, color: '#1d4ed8' },
+      { name: 'Paul R. Scott Library', r: 2, c: 6, color: '#0369a1' },
+      { name: 'Science Complex', r: 8, c: 2, color: '#0f766e' },
+      { name: 'Lehman Theater', r: 14, c: 4, color: '#047857' },
+      { name: 'Bldg 3000 Labs', r: 4, c: 14, color: '#4338ca' },
+      { name: 'Bldg 4000 Admin', r: 14, c: 14, color: '#6d28d9' },
+      { name: '🔒 Server Rm (IT)', r: 16, c: 16, color: '#7f1d1d', restricted: true },
     ];
 
     // Pre-computed clean conflict-free paths on the 18x18 campus grid
