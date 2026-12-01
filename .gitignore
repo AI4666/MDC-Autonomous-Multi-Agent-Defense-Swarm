@@ -16,6 +16,10 @@ npm-debug.log*
 Thumbs.db
 .env
 
+# Raw large video / local zip exports (compressed MP4 is in docs/Digital_Twin_Demo.mp4)
+*.webm
+*.zip
+
 # Test scratch logs
 docs/_pytest_log.jsonl
 # Scratch logs written by tests and evaluation helpers

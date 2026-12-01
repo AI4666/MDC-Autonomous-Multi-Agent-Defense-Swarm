@@ -132,6 +132,7 @@ Then open **`http://localhost:3000`** and click **`🛡️ Part 5 Defense Swarm`
 ---
 
 ## 📄 Final Deliverables in `docs/`
+- **`docs/Digital_Twin_Demo.mp4`** — Recorded live demo video of the MDC North Campus 3D Digital Twin & Autonomous Multi-Agent Defense Swarm ([Watch / Download Demo Video](docs/Digital_Twin_Demo.mp4)).
 - **`docs/Final_Report_Part5_APA7.docx`** — 4–5 page APA 7th Edition Final Report with embedded architecture & evaluation figures, 4-scenario and ablation tables, 6-risk register, and 7 cited scholarly/industry references.
 - **`docs/Final_Presentation_Part5.pptx`** — 10-slide widescreen PowerPoint presentation deck with speaker notes divided across Jorge, Miguel, Jaime, and Alexis.
 - **`docs/figures/`** — High-resolution publication charts (`figure1`–`figure4`).
